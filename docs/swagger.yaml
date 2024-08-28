@@ -1,0 +1,167 @@
+openapi: 3.0.0
+info:
+  title: Vently User Data Service API
+  description: API for managing users, businesses, and their associations.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Main API Server
+
+paths:
+  /users:
+    get:
+      summary: Get a list of all users
+      responses:
+        '200':
+          description: A list of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+    post:
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: User created successfully
+
+  /users/{userId}:
+    get:
+      summary: Get a user by ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A single user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /businesses:
+    get:
+      summary: Get a list of all businesses
+      responses:
+        '200':
+          description: A list of businesses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Business'
+
+    post:
+      summary: Create a new business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Business'
+      responses:
+        '201':
+          description: Business created successfully
+
+  /businesses/{businessId}:
+    get:
+      summary: Get a business by ID
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A single business
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+
+  /user-businesses:
+    get:
+      summary: Get a list of all user-business associations
+      responses:
+        '200':
+          description: A list of user-business associations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserBusinesses'
+
+    post:
+      summary: Create a new user-business association
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserBusinesses'
+      responses:
+        '201':
+          description: User-business association created successfully
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        cognitoUserId:
+          type: string
+        username:
+          type: string
+        name:
+          type: string
+        bio:
+          type: string
+        isActive:
+          type: boolean
+        firstIpAddress:
+          type: string
+
+    Business:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        categoryID:
+          type: integer
+        locationLatitude:
+          type: number
+          format: double
+        locationLongitude:
+          type: number
+          format: double
+        locationLabel:
+          type: string
+        isActive:
+          type: boolean
+
+    UserBusinesses:
+      type: object
+      properties:
+        userId:
+          type: string
+        businessId:
+          type: string
