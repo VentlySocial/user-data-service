@@ -1,11 +1,11 @@
 
 import { Request, Response, NextFunction } from 'express';
 
-export interface AuthenticatedRequest extends Request {
-  user: { id: string };
+export interface MiddlewareRequest extends Request {
+  user?: { id: string };
 }
 
-const authenticate = (  req: AuthenticatedRequest,
+const authenticate = (req: MiddlewareRequest,
     res: Response,
     next: NextFunction) => {
     // Mock authentication middleware
@@ -14,6 +14,7 @@ const authenticate = (  req: AuthenticatedRequest,
         req.user = { id: 'mockUserId' };
         next();
     } else {
+        // Will be executed if not authorized
         res.status(401).json({ error: 'Unauthorized' });
     }
 };
