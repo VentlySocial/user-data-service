@@ -1,0 +1,37 @@
+# Docker compose for running locally
+
+version: '3.8'
+
+services:
+  mysql_db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: p@s$w0rd
+      MYSQL_DATABASE: user-data-service
+      MYSQL_USER: localuser
+      MYSQL_PASSWORD: LOCALTESTINGONLY!
+    ports:
+      - "3306:3306"
+
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile.local
+    container_name: user-data-service
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql_db
+      DB_PORT: 3306
+      DB_NAME: user-data-service
+      DB_USER: localuser
+      DB_PASSWORD: LOCALTESTINGONLY!
+    depends_on:
+      - mysql_db
+    ports:
+      - "3000:3000" # Assuming your app listens on port 8080
+
+networks:
+  default:
+    driver: bridge
