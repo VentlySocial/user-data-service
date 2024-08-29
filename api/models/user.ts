@@ -26,4 +26,4 @@ User.prototype.transformForResponse = function(includeFollowers) {
     };
 };
 
-module.exports = { User };
+export default User

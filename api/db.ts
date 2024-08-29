@@ -6,4 +6,4 @@ const sequelize = new Sequelize({
   storage: 'database.sqlite'
 });
 
-module.exports = sequelize;
+export default sequelize;

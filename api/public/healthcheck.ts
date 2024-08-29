@@ -1,7 +1,7 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
 
-app.post('/healthcheck', (req, res) => {
+router.post('/healthcheck', (req, res) => {
     res.status(200);
 });
 

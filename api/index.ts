@@ -1,10 +1,9 @@
-const config = require('config');
-const express = require('express');
-const bodyParser = require('body-parser');
-const sequelize = require('./db');
+import express , { Express } from 'express';
+import bodyParser from 'body-parser';
+import sequelize from './db';
 
 // Initialize Express app
-const app = express();
+const app: Express = express();
 app.use(bodyParser.json());
 
 // Synchronize models with database

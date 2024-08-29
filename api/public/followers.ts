@@ -2,18 +2,18 @@ const express = require('express');
 const authenticate = require('../utils/authentication')
 const router = express.Router();
 
-app.get('/users/:userId/following', authenticate, (req, res) => {
+router.get('/users/:userId/following', authenticate, (req, res) => {
     const { userId } = req.params;
     res.status(200).json(followers[userId] || []);
 });
 
-app.get('/users/:userId/followers', authenticate, (req, res) => {
+router.get('/users/:userId/followers', authenticate, (req, res) => {
     const { userId } = req.params;
     const result = Object.keys(followers).filter(follower => followers[follower].includes(userId));
     res.status(200).json(result);
 });
 
-app.put('/users/:userId/followers', authenticate, (req, res) => {
+router.put('/users/:userId/followers', authenticate, (req, res) => {
     const currentUserId = req.user.id;
     const userIdToFollow = req.params.userId;
     followers[currentUserId] = followers[currentUserId] || [];
@@ -21,7 +21,7 @@ app.put('/users/:userId/followers', authenticate, (req, res) => {
     res.status(200).json({ message: 'User has been followed' });
 });
 
-app.delete('/users/:userId/followers', authenticate, (req, res) => {
+router.delete('/users/:userId/followers', authenticate, (req, res) => {
     const currentUserId = req.user.id;
     const userIdToUnfollow = req.params.userId;
     followers[currentUserId] = followers[currentUserId].filter(id => id != userIdToUnfollow);
