@@ -10,15 +10,15 @@ export const getFollowersFromCache = (userId: string) => {
         const followers = cache.get(cacheKey);
         return followers;
     } else {
-        const ids = Following.findAll({
+        const users = Following.findAll({
             attributes: ['userId'],
             where: { followingId: userId },
         }).then(followers => followers.map(follower => {
             const user = getUserFromCache(follower.userId)
             return user;
         }));
-        cache.set(cacheKey, ids);
-        return ids;
+        cache.set(cacheKey, users);
+        return users;
     }
 }
 
@@ -29,15 +29,15 @@ export const getFollowingFromCache = (userId: string) => {
         const followers = cache.get(cacheKey);
         return followers;
     } else {
-        const ids = Following.findAll({
+        const users = Following.findAll({
             attributes: ['followingId'],
             where: { userId: userId },
-        }).then(followers => followers.map(follower => {
-            const user = getUserFromCache(follower.followingId)
+        }).then(following => following.map(followingUser => {
+            const user = getUserFromCache(followingUser.followingId)
             return user;
         }));
-        cache.set(cacheKey, ids);
-        return ids;
+        cache.set(cacheKey, users);
+        return users;
     }
 }
 
