@@ -1,4 +1,4 @@
-# Vently User Data Services
+# Vently User Data Service
 
 Description: This user data service was developed as part of Vently's microservice architecture. It contains the core logic to allow creating and updating users.
 
