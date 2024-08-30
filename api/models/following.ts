@@ -1,8 +1,12 @@
 import { DataTypes, Model } from 'sequelize';
 import sequelize from '../db';
-import User from './user';
 
-const Following = sequelize.define('User', {
+class Following extends Model {
+  public userId!: number;
+  public followingId!: number;
+}
+
+Following.init({
   userId: {
     type: DataTypes.INTEGER,
     allowNull: false,
@@ -15,6 +19,9 @@ const Following = sequelize.define('User', {
   }
 },
 {
+  sequelize,
+  modelName: 'Following',
+  tableName: 'followings',
   indexes: [
     {
       fields: ['followingId']

@@ -1,35 +1,45 @@
 import express , { Response } from 'express';
 import { MiddlewareRequest } from '../utils/authentication';
+import Block from '../models/blocks';
+import { deleteBlock, getUserBlocks } from '../services/blocks';
 const authenticate = require('../utils/authentication')
 const router = express.Router();
 
-// Add this line to define blockedUsers
-const blockedUsers: { [key: string]: string[] } = {};
-
-router.get('/me/blocks',  authenticate, (req: MiddlewareRequest, res: Response) => {
+router.get('/me/blocks',  authenticate, async(req: MiddlewareRequest, res: Response) => {
     const userId = req.user?.id;
+
     if(userId) {
-        res.status(200).json(blockedUsers[userId] || []);
+        const blocks = await getUserBlocks(userId);
+        res.status(200).json(blocks || []);
     }
 });
 
-router.post('/me/blocks/:userId',  authenticate, (req: MiddlewareRequest, res: Response) => {
+router.post('/me/blocks/:uuid',  authenticate, (req: MiddlewareRequest, res: Response) => {
     const userId = req.user?.id;
-    const userIdToBlock = req.params.userId;
+    const uuidToBlock = req.params.uuid;
 
-    if(userId && userIdToBlock) {
-        blockedUsers[userId] = blockedUsers[userId] || [];
-        blockedUsers[userId].push(userIdToBlock);
+    const userIdToUnblockNumber = parseInt(uuidToBlock);
+
+    if(userId && userIdToUnblockNumber) {
+        Block.create({
+            userId: userId,
+            blockedUserId: userIdToUnblockNumber
+        });
+    
+
         res.status(200).json({ message: 'User blocked' });
     }
 });
 
-router.delete('/me/blocks/:userId', authenticate, (req: MiddlewareRequest, res: Response) => {
+router.delete('/me/blocks/:uuid', authenticate, (req: MiddlewareRequest, res: Response) => {
     const userId = req.user?.id;
-    const userIdToUnblock = req.params.userId;
+    const uuidToUnblock = req.params.uuid;
 
-    if(userId) {
-        blockedUsers[userId] = blockedUsers[userId].filter(id => id != userIdToUnblock);
+    const userIdToUnblockNumber = parseInt(uuidToUnblock);
+
+    if(userId && userIdToUnblockNumber) {
+        deleteBlock(userId, userIdToUnblockNumber);
+
         res.status(200).json({ message: 'User unblocked' });
     }
 });

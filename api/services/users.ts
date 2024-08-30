@@ -1,44 +1,47 @@
 import User from "../models/user";
 import { cache } from "../utils/cache";
 
-export const getUserFromCache = (userId: string) => {
+export const getUserFromCache = async (userId: number) => {
     const cacheKey = getCacheKeyForUserId(userId);
     if(cache.has(cacheKey)) {
-        const user = cache.get(userId);
+        const user = cache.get(cacheKey);
         return user
     } else {
-        const user = User.findByPk(userId);
-        cache.set(cacheKey, user);
-        return user;
+        const user = await User.findByPk(userId);
+        if(user) {
+            cache.set(cacheKey, user.toJSON());
+            return user;
+        }
     }
 }
 
-export const removeUserFromCache = (userId: string) => {
+export const removeUserFromCache = (userId: number): void => {
     const cacheKey = getCacheKeyForUserId(userId);
     cache.delete(cacheKey);
 }
 
-export const getIdFromUuid = (uuid: string) => {
+export const getIdFromUuid = async (uuid: string) => {
     const cacheKey = getCacheKeyForUuid(uuid);
-    if(cache.has(cacheKey)) {
-        const userId = cache.get(cacheKey);
+    if(cache.has(cacheKey) ) {
+        // convert the string to a number
+        const userId = parseInt(cache.get(cacheKey)?.[0] ?? '0');
         return userId
     } else {
-        // how to only get the id for a User object in Sequelize that matches the uuid
-        const id = User.findMany({
+        const id = await User.findOne({
             attributes: ['id'],
             where: { uuid },
-            raw: true
         }).then(user => user?.id);
-        cache.set(cacheKey, id);
-        return id;
+        if(id) {
+            cache.set(cacheKey, [id.toString()]);
+            return id;
+        }
     }
 }
 
-const getCacheKeyForUuid = (uuid: string) => {
+const getCacheKeyForUuid = (uuid: string): string => {
     return `uuid:${uuid}`;
 }
 
-const getCacheKeyForUserId = (userId: string) => {
+const getCacheKeyForUserId = (userId: number): string=> {
     return `user:${userId}`;
 }

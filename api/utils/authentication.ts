@@ -2,7 +2,7 @@
 import { Request, Response, NextFunction } from 'express';
 
 export interface MiddlewareRequest extends Request {
-  user?: { id: string };
+  user?: { id: number };
 }
 
 const authenticate = (req: MiddlewareRequest,
@@ -11,7 +11,7 @@ const authenticate = (req: MiddlewareRequest,
     // Mock authentication middleware
     const token = req.headers.authorization;
     if (token && token.startsWith('Bearer ')) {
-        req.user = { id: 'mockUserId' };
+        req.user = { id: 0 };
         next();
     } else {
         // Will be executed if not authorized

@@ -4,7 +4,7 @@ import { CognitoIdentityProviderClient, AdminCreateUserCommand } from "@aws-sdk/
 import User from '../models/user';
 
 import authenticate, { MiddlewareRequest } from '../utils/authentication';
-import { getIdFromUuid, getUserFromCache, removeUserFromCache} from '../helpers/users';
+import { getIdFromUuid, getUserFromCache, removeUserFromCache} from '../services/users';
 
 const router = express.Router();
 
@@ -60,12 +60,13 @@ router.delete('/me', authenticate, (req: MiddlewareRequest, res: Response) => {
     }
 });
 
-router.get('/users/:uuid', authenticate, (req: MiddlewareRequest, res: Response) =>  {
+router.get('/users/:uuid', authenticate, async (req: MiddlewareRequest, res: Response) =>  {
     const { uuid } = req.params;
-    const userId = getIdFromUuid(uuid);
-    const user = getUserFromCache(userId);
-    if (user) {
-        res.status(200).json(user.transformForResponse());
+    const userId = await getIdFromUuid(uuid);
+
+    if (userId) {
+        const user = getUserFromCache(userId);
+        res.status(200).json(user);
     } else {
         res.status(404).json({ message: 'User not found' });
     }
