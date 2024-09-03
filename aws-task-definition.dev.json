@@ -2,7 +2,7 @@
     "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/microservice:1",
     "containerDefinitions": [
         {
-            "name": "user-data-service",
+            "name": "vently-ecr/user-data-service",
             "image": "vently/vently-ecr:latest",
             "cpu": 0,
             "portMappings": [
