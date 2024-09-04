@@ -1,9 +1,8 @@
 {
-    "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/microservice:1",
     "containerDefinitions": [
         {
-            "name": "vently-ecs/user-data-service",
-            "image": "vently/vently-ecr:latest",
+            "name": "user-data-service",
+            "image": "",
             "cpu": 0,
             "portMappings": [
                 {
@@ -66,8 +65,7 @@
     ],
     "placementConstraints": [],
     "compatibilities": [
-        "EC2",
-        "FARGATE"
+        "EC2"
     ],
     "requiresCompatibilities": [
         "EC2"
