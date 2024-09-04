@@ -1,13 +1,13 @@
 {
+    "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/user-data-service:2",
     "containerDefinitions": [
         {
             "name": "user-data-service",
-            "image": "",
-            "cpu": 256,
-            "memory": 1024,
+            "image": "122610503344.dkr.ecr.us-west-2.amazonaws.com/vently/user-data-service:efeb608447b98c6848ded5ed10fdc4c1aa7ba4d0",
+            "cpu": 0,
             "portMappings": [
                 {
-                    "name": "http",
+                    "name": "user-data-service-3000-tcp",
                     "containerPort": 3000,
                     "hostPort": 3000,
                     "protocol": "tcp",
@@ -15,38 +15,56 @@
                 }
             ],
             "essential": true,
-            "environment": [],
-            "environmentFiles": [],
+            "environment": [
+                {
+                    "name": "rds_host",
+                    "value": "user-data-service-db-cluster-instance-1.cfomiymsiz2p.us-west-2.rds.amazonaws.com"
+                },
+                {
+                    "name": "env",
+                    "value": "dev"
+                }
+            ],
             "mountPoints": [],
             "volumesFrom": [],
-            "ulimits": [],
-            "systemControls": [],
-            "healthCheck": {
-                "command": [
-                    "CMD-SHELL",
-                    "curl -f http://localhost:3000/health || exit 1"
-                ],
-                "interval": 60,
-                "timeout": 30,
-                "retries": 3,
-                "startPeriod": 30
-            }
+            "secrets": [
+                {
+                    "name": "rds_credentials",
+                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/user-data-service",
+                    "mode": "non-blocking",
+                    "awslogs-create-group": "true",
+                    "max-buffer-size": "25m",
+                    "awslogs-region": "us-west-2",
+                    "awslogs-stream-prefix": "ecs"
+                }
+            },
+            "systemControls": []
         }
     ],
-    "family": "microservice",
+    "family": "user-data-service",
     "taskRoleArn": "arn:aws:iam::122610503344:role/ecsTaskExecutionRole",
     "executionRoleArn": "arn:aws:iam::122610503344:role/ecsTaskExecutionRole",
     "networkMode": "awsvpc",
     "volumes": [],
     "placementConstraints": [],
-    "requiresCompatibilities": [
-        "EC2"
+    "compatibilities": [
+        "EC2",
+        "FARGATE"
     ],
-    "cpu": "256",
-    "memory": "2048",
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "1024",
+    "memory": "3072",
     "runtimePlatform": {
         "cpuArchitecture": "X86_64",
         "operatingSystemFamily": "LINUX"
     },
-   "tags": []
+    "tags": []
 }
