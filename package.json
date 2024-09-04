@@ -5,7 +5,10 @@
   "scripts": {
     "start": "ts-node api/index.ts",
     "build": "tsc",
-    "up": "docker compose -f docker-compose.local.yml up"
+    "local": "docker build -f Dockerfile.local -t user-data-service .",
+    "dev": "docker build -f Dockerfile.dev -t user-data-service .",
+    "staging": "docker build -f Dockerfile.staging -t user-data-service .",
+    "production": "docker build -f Dockerfile.production -t user-data-service ."
   },
   "keywords": [],
   "author": "",

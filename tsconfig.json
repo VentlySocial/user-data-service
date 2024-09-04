@@ -6,6 +6,5 @@
     "rootDir": "./api",
     "strict": true,
     "esModuleInterop": true
-  },
-  "include": ["api/**/*", "start.js"]
+  }
 }
