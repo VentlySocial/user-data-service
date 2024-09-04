@@ -5,6 +5,7 @@
   "scripts": {
     "start": "ts-node api/index.ts",
     "build": "tsc",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "local": "docker build -f Dockerfile.local -t user-data-service .",
     "dev": "docker build -f Dockerfile.dev -t user-data-service .",
     "staging": "docker build -f Dockerfile.staging -t user-data-service .",
@@ -26,12 +27,19 @@
     "reflect-metadata": "^0.2.2",
     "sequelize": "^6.37.3",
     "sequelize-typescript": "^2.1.6",
-    "sqlite3": "^5.1.7"
+    "sqlite3": "^5.1.7",
+    "ts-jest": "^29.2.5",
+    "ts-node": "^10.9.2"
   },
   "devDependencies": {
+    "@babel/preset-typescript": "^7.24.7",
     "@types/express": "^4.17.21",
+    "@types/jest": "^29.5.12",
     "@types/node": "^22.5.3",
+    "@types/supertest": "^6.0.2",
     "@types/validator": "^13.12.1",
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.4"
   }

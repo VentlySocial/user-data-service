@@ -6,7 +6,7 @@ import User from '../models/user';
 import authenticate, { MiddlewareRequest } from '../utils/authentication';
 import { getIdFromUuid, getUserFromCache, removeUserFromCache } from '../services/users';
 
-module.exports = function (app: Express) {
+export default function (app: Express) {
 
 
     app.post('/users', async (req, res, next) => {

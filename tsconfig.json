@@ -6,5 +6,6 @@
     "rootDir": "./api",
     "strict": true,
     "esModuleInterop": true
-  }
+  },
+  "include": ["api/**/*", "api/__tests__/**/*"]
 }
