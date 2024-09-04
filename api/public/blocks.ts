@@ -1,47 +1,50 @@
-import express , { Response } from 'express';
-import { MiddlewareRequest } from '../utils/authentication';
+import { Response, NextFunction, Express } from 'express';
+import authenticate, { MiddlewareRequest } from '../utils/authentication';
 import Block from '../models/blocks';
 import { deleteBlock, getUserBlocks } from '../services/blocks';
-const authenticate = require('../utils/authentication')
-const router = express.Router();
 
-router.get('/me/blocks',  authenticate, async(req: MiddlewareRequest, res: Response) => {
-    const userId = req.user?.id;
+module.exports = function (app: Express) {
 
-    if(userId) {
-        const blocks = await getUserBlocks(userId);
-        res.status(200).json(blocks || []);
-    }
-});
+    app.get('/me/blocks', async (req: MiddlewareRequest, res: Response, next: NextFunction) => {
+        try {
+            const userId = req.user?.id;
 
-router.post('/me/blocks/:uuid',  authenticate, (req: MiddlewareRequest, res: Response) => {
-    const userId = req.user?.id;
-    const uuidToBlock = req.params.uuid;
+            if (userId) {
+                const blocks = await getUserBlocks(userId);
+                res.status(200).json(blocks || []);
+            }
+        } catch (error) {
+            next(error);
+        }
+    });
 
-    const userIdToUnblockNumber = parseInt(uuidToBlock);
+    app.post('/me/blocks/:uuid', (req: MiddlewareRequest, res: Response) => {
+        const userId = req.user?.id;
+        const uuidToBlock = req.params.uuid;
 
-    if(userId && userIdToUnblockNumber) {
-        Block.create({
-            userId: userId,
-            blockedUserId: userIdToUnblockNumber
-        });
-    
+        const userIdToUnblockNumber = parseInt(uuidToBlock);
 
-        res.status(200).json({ message: 'User blocked' });
-    }
-});
+        if (userId && userIdToUnblockNumber) {
+            Block.create({
+                userId: userId,
+                blockedUserId: userIdToUnblockNumber
+            });
 
-router.delete('/me/blocks/:uuid', authenticate, (req: MiddlewareRequest, res: Response) => {
-    const userId = req.user?.id;
-    const uuidToUnblock = req.params.uuid;
 
-    const userIdToUnblockNumber = parseInt(uuidToUnblock);
+            res.status(200).json({ message: 'User blocked' });
+        }
+    });
 
-    if(userId && userIdToUnblockNumber) {
-        deleteBlock(userId, userIdToUnblockNumber);
+    app.delete('/me/blocks/:uuid', authenticate, (req: MiddlewareRequest, res: Response) => {
+        const userId = req.user?.id;
+        const uuidToUnblock = req.params.uuid;
 
-        res.status(200).json({ message: 'User unblocked' });
-    }
-});
+        const userIdToUnblockNumber = parseInt(uuidToUnblock);
 
-module.exports = router;
+        if (userId && userIdToUnblockNumber) {
+            deleteBlock(userId, userIdToUnblockNumber);
+
+            res.status(200).json({ message: 'User unblocked' });
+        }
+    });
+};

@@ -9,6 +9,6 @@ COPY api .
 # Installing dependencies
 RUN npm install
 # Starting our application
-CMD [ "node", "index.js" ]
+CMD [ "node", "index.ts" ]
 # Exposing server port
 EXPOSE 3000

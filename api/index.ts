@@ -1,25 +1,15 @@
-import express , { Express } from 'express';
+import express from 'express';
 import bodyParser from 'body-parser';
-import sequelize from './db';
 
-// Initialize Express app
-const app: Express = express();
+const app = express();
 app.use(bodyParser.json());
 
-// Synchronize models with database
-sequelize.sync();
 
-const usersRoute = require('./public/users');
-app.use(usersRoute);
+require('./public/users.ts')(app);
+require('./public/blocks')(app);
+require('./public/followers')(app);
+require('./public/healthcheck')(app);
 
-const blocksRoute = require('./public/blocks');
-app.use(blocksRoute);
-
-const followersRoute = require('./public/followers');
-app.use(followersRoute);
-
-const healthcheckRoute = require('./public/healthcheck');
-app.use(healthcheckRoute);
 
 // Start the server
 const PORT = process.env.PORT || 3000;

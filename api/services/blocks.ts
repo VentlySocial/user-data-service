@@ -1,3 +1,4 @@
+import { QueryTypes } from 'sequelize'; // Ensure QueryTypes is imported
 import sequelize from "../db";
 import { cache } from "../utils/cache";
 
@@ -11,7 +12,7 @@ export const getUserBlocks = async (userId: number) => {
     `;
     const result = await sequelize.query(query, {
         replacements: { userId },
-        type: sequelize.QueryTypes.SELECT
+        type: QueryTypes.SELECT
     });
     return result;
 }   
@@ -28,9 +29,9 @@ export const isBlocked = async (userId: number, blockedUserId: number) => {
         `;
         const isBlocked = await sequelize.query(query, {
             replacements: { userId, blockedUserId },
-            type: sequelize.QueryTypes.SELECT
+            type: QueryTypes.SELECT
         });
-        cache.set(cacheKey, isBlocked);
+        //cache.set(cacheKey, isBlocked.toString());
         return isBlocked.length > 0;
     }
 }
@@ -44,7 +45,7 @@ export const deleteBlock = async (userId: number, blockedUserId: number) => {
     `;
     await sequelize.query(query, {
         replacements: { userId, blockedUserId },    
-        type: sequelize.QueryTypes.DELETE
+        type: QueryTypes.DELETE
     });
 }
 

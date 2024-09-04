@@ -1,8 +1,9 @@
-import express from 'express';
-const router = express.Router();
+import { Express } from 'express';
 
-router.post('/healthcheck', (req, res) => {
-    res.status(200);
-});
+module.exports = function (app: Express) {
 
-module.exports = router;
+    app.post('/healthcheck', (req, res) => {
+        res.status(200);
+    });
+
+};

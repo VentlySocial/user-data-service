@@ -15,7 +15,7 @@ services:
     ports:
       - "3306:3306"
 
-  app:
+  user-data-service:
     build: 
       context: .
       dockerfile: Dockerfile.local
