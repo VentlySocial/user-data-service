@@ -1,9 +1,9 @@
 {
   "name": "user-data-service",
   "version": "1.0.0",
-  "main": "api/index.ts",
+  "main": "src/index.ts",
   "scripts": {
-    "start": "ts-node api/index.ts",
+    "start": "ts-node src/index.ts",
     "build": "tsc",
     "test": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "local": "docker build -f Dockerfile.local -t user-data-service .",
@@ -17,10 +17,12 @@
   "description": "",
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.637.0",
+    "aws-jwt-verify": "^4.0.1",
     "aws-sdk": "^2.1685.0",
     "body-parser": "^1.20.2",
     "config": "^3.3.12",
     "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
     "lru-cache": "^11.0.0",
     "mysql2": "^3.11.0",
     "packages.json": "^0.0.1-security",
@@ -35,6 +37,7 @@
     "@babel/preset-typescript": "^7.24.7",
     "@types/express": "^4.17.21",
     "@types/jest": "^29.5.12",
+    "@types/jsonwebtoken": "^9.0.6",
     "@types/node": "^22.5.3",
     "@types/supertest": "^6.0.2",
     "@types/validator": "^13.12.1",

@@ -23,6 +23,10 @@
                 {
                     "name": "env",
                     "value": "dev"
+                },
+                {
+                    "name": "COGNITO_CLIENT_ID",
+                    "value": "4c1rpg3pnmnahtopbtsvha225c"
                 }
             ],
             "mountPoints": [],

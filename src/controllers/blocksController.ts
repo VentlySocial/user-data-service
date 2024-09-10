@@ -1,6 +1,8 @@
 import { QueryTypes } from 'sequelize'; // Ensure QueryTypes is imported
-import sequelize from "../db";
+import sequelize from "../config/db";
 import { cache } from "../utils/cache";
+import { Request, Response } from 'express';
+import { AuthenticatedRequest } from '../middlewares/auth';
 
 // create a join function that joins the blocks table with the users table and gets the user's full name, username, and imageUrl
 export const getUserBlocks = async (userId: number) => {
@@ -49,6 +51,42 @@ export const deleteBlock = async (userId: number, blockedUserId: number) => {
     });
 }
 
+export const getBlocks = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user!.id; // Assuming the user object is attached to the request by the authenticate middleware
+    const blocks = await getUserBlocks(userId);
+    res.json(blocks);
+};
+
+export const createBlock = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user!.id;
+    const blockedUserId = parseInt(req.params.uuid);
+    
+    const query = `
+        INSERT INTO blocks (userId, blockedUserId, isActive)
+        VALUES (:userId, :blockedUserId, true)
+        ON CONFLICT (userId, blockedUserId) DO UPDATE
+        SET isActive = true
+    `;
+    
+    await sequelize.query(query, {
+        replacements: { userId, blockedUserId },
+        type: QueryTypes.INSERT
+    });
+    
+    const cacheKey = getCacheKeyForIsBlocked(userId, blockedUserId);
+    cache.delete(cacheKey);
+    
+    res.sendStatus(200);
+};
+
+export const removeBlock = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user!.id;
+    const blockedUserId = parseInt(req.params.uuid);
+    
+    await deleteBlock(userId, blockedUserId);
+    
+    res.sendStatus(200);
+};
 
 const getCacheKeyForIsBlocked = (userId: number, blockedUserId: number) => {
     if(userId < blockedUserId) {

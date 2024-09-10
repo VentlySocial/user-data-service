@@ -1,25 +1,29 @@
 import { DataTypes, Model } from 'sequelize';
-import sequelize from '../db';
+import sequelize from '../config/db';
 
-class User extends Model {
+export class User extends Model {
   public id!: number;
   public uuid!: string;
   public cognitoUserId!: string;
-  public username!: string;
-  public name!: string;
-  public bio!: string;
-  public profilePhotoId!: string;
-  public profilePhotoBlurhash!: string;
   public phoneNumber!: string;
-  public email!: string;
+  public username!: string;
+  public firstName!: string;
+  public lastName!: string;
+  public bio?: string;
+  public profilePhotoId?: string;
+  public profilePhotoBlurhash?: string;
+  public is_confirmed!: boolean;
+  
   public transformForResponse(includeFollowers: boolean): object {
     return {
       uuid: this.uuid,
       username: this.username,
-      name: this.name,
+      firstName: this.firstName,
+      lastName: this.lastName,
       bio: this.bio,
       profilePhotoId: this.profilePhotoId,
-      profilePhotoBlurhash: this.profilePhotoBlurhash
+      profilePhotoBlurhash: this.profilePhotoBlurhash,
+      is_confirmed: this.is_confirmed
     };
   }
 }
@@ -36,15 +40,28 @@ User.init({
     defaultValue: DataTypes.UUIDV4,
     allowNull: false
   },
-  cognitoUserId: DataTypes.STRING,
-  username: DataTypes.STRING,
-  name: DataTypes.STRING,
+  cognitoUserId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true
+  },
+  phoneNumber: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true
+  },
+  is_confirmed: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false
+  },
+  firstName: DataTypes.STRING,
+  lastName: DataTypes.STRING,
   bio: DataTypes.STRING,
   profilePhotoId: DataTypes.STRING,
   profilePhotoBlurhash: DataTypes.STRING,
-  phoneNumber: DataTypes.STRING,
-  email: DataTypes.STRING,
-  isActive: DataTypes.BOOLEAN
+  isActive: DataTypes.BOOLEAN,
+  username: DataTypes.STRING
 }, {
   sequelize,
   modelName: 'User',
@@ -61,7 +78,8 @@ User.prototype.transformForResponse = function(includeFollowers) {
     return {
         uuid: this.uuid,
         username: this.username,
-        name: this.name,
+        firstName: this.firstName,
+        lastName: this.lastName,
         bio: this.bio,
         profilePhotoId: this.profilePhotoId,
         profilePhotoBlurhash: this.profilePhotoBlurhash

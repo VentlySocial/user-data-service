@@ -1,5 +1,6 @@
 import User from "../models/user";
 import { cache } from "../utils/cache";
+import { Request, Response } from 'express';
 
 export const getUserFromCache = async (userId: number) => {
     const cacheKey = getCacheKeyForUserId(userId);
@@ -45,3 +46,35 @@ const getCacheKeyForUuid = (uuid: string): string => {
 const getCacheKeyForUserId = (userId: number): string=> {
     return `user:${userId}`;
 }
+
+export const updateUser = async (req: Request, res: Response) => {
+    const { uuid, ...updateData } = req.body;
+    const user = await User.findOne({ where: { uuid } });
+    if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+    }
+    await user.update(updateData);
+    removeUserFromCache(user.id);
+    return res.status(200).json({ message: 'User updated successfully' });
+};
+
+export const deactivateUser = async (req: Request, res: Response) => {
+    const { uuid } = req.body;
+    const user = await User.findOne({ where: { uuid } });
+    if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+    }
+    await user.update({ isActive: false });
+    removeUserFromCache(user.id);
+    return res.status(200).json({ message: 'User deactivated successfully' });
+};
+
+export const getUser = async (req: Request, res: Response) => {
+    const { uuid } = req.params;
+    const userId = await getIdFromUuid(uuid) ?? -1;
+    const user = await getUserFromCache(userId);
+    if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+    }
+    return res.status(200).json({ user });
+};
