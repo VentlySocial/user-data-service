@@ -1,0 +1,15 @@
+meta {
+  name: Get verification code
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}auth/verification-code/:uuid
+  body: none
+  auth: none
+}
+
+params:path {
+  uuid: 500f6d93-5487-497d-a54c-ff8450cf39b2
+}

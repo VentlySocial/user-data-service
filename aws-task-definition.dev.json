@@ -27,6 +27,10 @@
                 {
                     "name": "COGNITO_CLIENT_ID",
                     "value": "4c1rpg3pnmnahtopbtsvha225c"
+                },
+                {
+                    "name": "COGNITO_USER_POOL_ID",
+                    "value": "us-west-2_tXBtuJsfO"
                 }
             ],
             "mountPoints": [],
@@ -35,6 +39,10 @@
                 {
                     "name": "rds_credentials",
                     "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi"
+                },
+                {
+                    "name": "jwt_secret_key",
+                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:dev/vently/jwt_secret_key-gSx5aZ"
                 }
             ],
             "logConfiguration": {

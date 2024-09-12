@@ -1,58 +1,49 @@
-import { CognitoIdentityProviderClient, SignUpCommand, InitiateAuthCommand, ConfirmSignUpCommand } from "@aws-sdk/client-cognito-identity-provider";
-import { User } from '../models/user';
+import authService from '../services/authService';
+import { Request, Response } from 'express';
+import config from '../config/config';
+import usersService from '../services/usersService';
+export const handleConfirmCode = async (req: Request, res: Response) => {
+    try {
+        const { phoneNumber, code } = req.body;
+        const jwt = await authService.confirmAuthenticate(phoneNumber, code);
+        res.status(200).json({ message: 'Sign up confirmed successfully', jwt: jwt });
+    } catch (error) {
+        console.log(error);
+        res.status(400).json({ message: 'Error confirming sign up', error: error });
+    }
+};
 
-export class AuthService {
-    private cognitoClient: CognitoIdentityProviderClient;
+export const handleSignIn = async (req: Request, res: Response) => {
+    try {
+        const { phoneNumber } = req.body;
+        const result = await authService.beginAuthenticate(phoneNumber);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(401).json({ message: 'Error initiating sign in', error: error });
+    }
+};
 
-    constructor() {
-        this.cognitoClient = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
+export const getVerificationCode = async (req: Request, res: Response) => {
+
+
+    if (config.nodeEnv === 'production') {
+        res.status(403).json({ message: 'Not available in production' });
     }
 
-    async beginLogin(phoneNumber: string) {
-        const initiateAuthCommand = new InitiateAuthCommand({
-            AuthFlow: 'CUSTOM_AUTH',
-            ClientId: process.env.COGNITO_CLIENT_ID,
-            AuthParameters: {
-                USERNAME: phoneNumber
-            }
-        });
-
-        try {
-            // Try to initiate auth to check if the user exists
-            await this.cognitoClient.send(initiateAuthCommand);
-            // If the user exists, proceed with sign in
-            return await this.signIn(phoneNumber, Math.random().toString(36).slice(-16));
-        } catch (error) {
-            const err = error as any;
-            if (err.name === 'UserNotFoundException') {
-                // If the user does not exist, create the user
-                const signUpCommand = new SignUpCommand({
-                    ClientId: process.env.COGNITO_CLIENT_ID,
-                    Username: phoneNumber,
-                    Password: Math.random().toString(36).slice(-16),
-                    UserAttributes: [
-                        { Name: 'phone_number', Value: phoneNumber }
-                    ]
-                });
-
-                const response = await this.cognitoClient.send(signUpCommand);
-                
-                // Create a new user in the database
-                const user = await User.create({ phoneNumber, cognitoUserId: response.UserSub, isConfirmed: false });
-            } else {
-                // If there is another error, rethrow it
-                throw error;
-            }
+    try {
+        const uuid = req.params.uuid;
+        const userId = await usersService.getIdFromUuid(uuid);
+        if (!userId) {
+            res.status(404).json({ message: 'User not found' });
         }
+        const verificationCode = await authService.getVerificationCode(userId!);
+        if (verificationCode) {
+            res.json({ verificationCode });
+        } else {
+            res.status(404).json({ message: 'Verification code not found or expired' });
+        }
+    } catch (error) {
+        console.error('Error in getVerificationCode:', error);
+        res.status(500).json({ message: 'Internal server error' });
     }
-
-    async confirmSignUp(phoneNumber: string, confirmationCode: string) {
-        const confirmSignUpCommand = new ConfirmSignUpCommand({
-            ClientId: process.env.COGNITO_CLIENT_ID,
-            Username: phoneNumber,
-            ConfirmationCode: confirmationCode
-        });
-
-        await this.cognitoClient.send(confirmSignUpCommand);
-    }
-}
+};

@@ -4,11 +4,9 @@ import sequelize from '../config/db';
 export class User extends Model {
   public id!: number;
   public uuid!: string;
-  public cognitoUserId!: string;
   public phoneNumber!: string;
-  public username!: string;
-  public firstName!: string;
-  public lastName!: string;
+  public firstName?: string;
+  public lastName?: string;
   public bio?: string;
   public profilePhotoId?: string;
   public profilePhotoBlurhash?: string;
@@ -17,13 +15,12 @@ export class User extends Model {
   public transformForResponse(includeFollowers: boolean): object {
     return {
       uuid: this.uuid,
-      username: this.username,
+      username: this.firstName + " " + this.lastName,
       firstName: this.firstName,
       lastName: this.lastName,
       bio: this.bio,
       profilePhotoId: this.profilePhotoId,
-      profilePhotoBlurhash: this.profilePhotoBlurhash,
-      is_confirmed: this.is_confirmed
+      profilePhotoBlurhash: this.profilePhotoBlurhash
     };
   }
 }
@@ -40,11 +37,6 @@ User.init({
     defaultValue: DataTypes.UUIDV4,
     allowNull: false
   },
-  cognitoUserId: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    unique: true
-  },
   phoneNumber: {
     type: DataTypes.STRING,
     allowNull: false,
@@ -60,8 +52,11 @@ User.init({
   bio: DataTypes.STRING,
   profilePhotoId: DataTypes.STRING,
   profilePhotoBlurhash: DataTypes.STRING,
-  isActive: DataTypes.BOOLEAN,
-  username: DataTypes.STRING
+  isActive: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: true
+  }
 }, {
   sequelize,
   modelName: 'User',
@@ -73,17 +68,5 @@ User.init({
     },
   ]
 });
-
-User.prototype.transformForResponse = function(includeFollowers) {
-    return {
-        uuid: this.uuid,
-        username: this.username,
-        firstName: this.firstName,
-        lastName: this.lastName,
-        bio: this.bio,
-        profilePhotoId: this.profilePhotoId,
-        profilePhotoBlurhash: this.profilePhotoBlurhash
-    };
-};
 
 export default User

@@ -2,6 +2,14 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/user';
+import { CognitoJwtVerifier } from 'aws-jwt-verify';
+
+const verifier = CognitoJwtVerifier.create({
+  userPoolId: process.env.COGNITO_USER_POOL_ID as string,
+  tokenUse: "access",
+  clientId: process.env.COGNITO_CLIENT_ID as string,
+});
+
 export interface AuthenticatedRequest extends Request {
   user?: User;
   token?: string
@@ -15,8 +23,8 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
           throw new Error();
         }
     
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { _id: string };
-        const user = await User.findOne({ where: { id: decoded._id }});
+        const decoded = await verifier.verify(token)
+        const user = await User.findOne({ where: { cognito_id: decoded.sub }});
     
         if (!user) {
           throw new Error();
