@@ -55,11 +55,7 @@
                     "awslogs-stream-prefix": "ecs"
                 }
             },
-            "systemControls": [],
-            "dependsOn": [{
-                "condition": "COMPLETED",
-                "containerName": "user-data-service-migration"
-            }]
+            "systemControls": []
         },
         {
             "name": "user-data-service-migration",
