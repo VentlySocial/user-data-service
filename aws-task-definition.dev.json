@@ -59,7 +59,7 @@
             "systemControls": []
         },
         {
-            "name": "flywaydb",
+            "name": "user-data-service-migration",
             "image": "flyway/flyway:9-alpine",
             "cpu": 0,
             "essential": true,
