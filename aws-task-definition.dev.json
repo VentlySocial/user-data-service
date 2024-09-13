@@ -63,10 +63,10 @@
             "image": "flyway/flyway:9-alpine",
             "cpu": 0,
             "essential": false,
-            "dependsOn": {
+            "dependsOn": [{
                 "condition": "COMPLETED",
                 "containerName": "user-data-service"
-            },
+            }],
             "environment": [
                 {
                     "name": "FLYWAY_URL",
