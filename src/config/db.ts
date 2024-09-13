@@ -1,5 +1,6 @@
 import { Sequelize } from 'sequelize';
 
+
 let sequelize: Sequelize;
 
 if (process.env.env === 'local') {
@@ -7,6 +8,7 @@ if (process.env.env === 'local') {
     dialect: 'sqlite',
     storage: './database.sqlite'
   });
+
   sequelize.sync();
 }
 else {

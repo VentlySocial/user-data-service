@@ -1,0 +1,15 @@
+meta {
+  name: Get my blocks
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}me/blocks
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

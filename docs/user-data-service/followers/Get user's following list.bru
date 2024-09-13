@@ -1,0 +1,19 @@
+meta {
+  name: Get user's following list
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}users/:uuid/following
+  body: none
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

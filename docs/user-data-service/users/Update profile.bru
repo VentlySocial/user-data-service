@@ -1,0 +1,23 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{BASE_URL}}me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {
+    "firstName": "",
+    "lastName": "",
+    "bio": ""
+  }
+}

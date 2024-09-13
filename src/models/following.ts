@@ -1,7 +1,7 @@
 import { DataTypes, Model } from 'sequelize';
 import sequelize from '../config/db';
 
-class Following extends Model {
+export class Following extends Model {
   public userId!: number;
   public followingId!: number;
 }
@@ -24,7 +24,7 @@ Following.init({
   tableName: 'followings',
   indexes: [
     {
-      fields: ['followingId']
+      fields: ['followingId', "userId"]
     },
   ]
 }

@@ -1,0 +1,19 @@
+meta {
+  name: Unfollow user
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{BASE_URL}}me/followers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"followingId": "uuid"}
+}

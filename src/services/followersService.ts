@@ -1,51 +1,62 @@
 import Following from "../models/following";
-import { cache } from "../utils/cache";
-import usersService from "./usersService";
+import { LRUCache } from "lru-cache";
 
 class FollowersService {
 
+    private followersCache = new LRUCache<number, number[]>({
+        max: 100000
+    });
+
+    private followingCache = new LRUCache<number, number[]>({
+        max: 100000
+    });
+
     public async getFollowersFromCache(userId: number) {
-        const cacheKey = this.getCacheKeyForFollowersUserId(userId);
-        if (cache.has(cacheKey)) {
-            return cache.get(cacheKey);
+        if (this.followersCache.has(userId)) {
+            return this.followersCache.get(userId);
         } else {
             const users = await Following.findAll({
                 attributes: ['userId'],
                 where: { followingId: userId },
-            }).then(followers => followers.map(follower => {
-                return usersService.getUserFromCache(follower.userId);
+            }).then(f => f.map(f => {
+                return f.userId;
             }));
-            if (users && users.length > 0) {
-                cache.set(cacheKey, [JSON.stringify(users)]);
+
+            if (users.length > 0) {
+                this.followersCache.set(userId, users);
+            } else {
+                this.followersCache.set(userId, []);
             }
+
             return users;
         }
     }
 
     public async getFollowingFromCache(userId: number) {
-        const cacheKey = this.getCacheKeyForFollowingUserId(userId);
-        if (cache.has(cacheKey)) {
-            return cache.get(cacheKey);
+        if (this.followingCache.has(userId)) {
+            return this.followingCache.get(userId);
         } else {
             const users = await Following.findAll({
                 attributes: ['followingId'],
                 where: { userId: userId },
             }).then(following => following.map(followingUser => {
-                return usersService.getUserFromCache(followingUser.followingId);
+                return followingUser.followingId;
             }));
-            cache.set(cacheKey, [JSON.stringify(users)]);
+            if (users && users.length > 0) {
+                this.followingCache.set(userId, users);
+            } else {
+                this.followingCache.set(userId, []);
+            }
             return users;
         }
     }
 
     public removeFollowingFromCache(userId: number) {
-        const cacheKey = this.getCacheKeyForFollowingUserId(userId);
-        cache.delete(cacheKey);
+        this.followingCache.delete(userId);
     }
 
     public removeFollowerFromCache(userId: number) {
-        const cacheKey = this.getCacheKeyForFollowersUserId(userId);
-        cache.delete(cacheKey);
+        this.followersCache.delete(userId);
     }
 
     public async followUser(followerId: number, followingId: number) {
@@ -58,14 +69,6 @@ class FollowersService {
         await Following.destroy({ where: { userId: followerId, followingId } });
         this.removeFollowingFromCache(followerId);
         this.removeFollowerFromCache(followingId);
-    }
-
-    private getCacheKeyForFollowersUserId(userId: number) {
-        return `followers:${userId}`;
-    }
-
-    private getCacheKeyForFollowingUserId(userId: number) {
-        return `following:${userId}`;
     }
 }
 

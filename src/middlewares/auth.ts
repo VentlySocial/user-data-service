@@ -1,14 +1,9 @@
-
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/user';
-import { CognitoJwtVerifier } from 'aws-jwt-verify';
+import config from '../config/config';
+import usersService from '../services/usersService';
 
-const verifier = CognitoJwtVerifier.create({
-  userPoolId: process.env.COGNITO_USER_POOL_ID as string,
-  tokenUse: "access",
-  clientId: process.env.COGNITO_CLIENT_ID as string,
-});
 
 export interface AuthenticatedRequest extends Request {
   user?: User;
@@ -23,8 +18,14 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
           throw new Error();
         }
     
-        const decoded = await verifier.verify(token)
-        const user = await User.findOne({ where: { cognito_id: decoded.sub }});
+        const decoded = await jwt.verify(token, config.jwtSecretKey);
+
+        if (!decoded ||!decoded.sub) { 
+          throw new Error();
+        }
+
+        const userId = typeof decoded.sub === 'string' ? decoded.sub : decoded.sub();
+        const user = await usersService.getUser(userId);
     
         if (!user) {
           throw new Error();

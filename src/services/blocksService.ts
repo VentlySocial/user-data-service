@@ -1,17 +1,26 @@
 import { QueryTypes } from 'sequelize';
 import sequelize from "../config/db";
-import { cache } from "../utils/cache";
+import { LRUCache } from 'lru-cache';
+import Block from '../models/blocks';
 class BlocksService {
+    constructor() {
+        Block.sync();
+    }
+
+    private blocksCache = new LRUCache<string, boolean>({
+        max: 1000000
+    });
+
     private getCacheKeyForIsBlocked(userId: number, blockedUserId: number): string {
         return `isBlocked:${userId}:${blockedUserId}`;
     }
 
     public async getUserBlocks(userId: number) {
         const query = `
-            SELECT u.uuid, u.fullName, u.username, u.profilePhotoId, u.profilePhotoBlurhash
+            SELECT u.uuid, u.firstName, u.lastName, u.profilePhotoId, u.profilePhotoBlurhash
             FROM blocks b
-            JOIN users u ON b.blockedUserId = u.id
-            WHERE b.userId = :userId AND b.isActive = true
+            INNER JOIN users u ON b.blockedUserId = u.id
+            WHERE b.userId = :userId AND u.isActive = true
         `;
         const result = await sequelize.query(query, {
             replacements: { userId },
@@ -22,8 +31,8 @@ class BlocksService {
 
     public async isBlocked(userId: number, blockedUserId: number) {
         const cacheKey = this.getCacheKeyForIsBlocked(userId, blockedUserId);
-        if (cache.has(cacheKey)) {
-            return cache.get(cacheKey);
+        if (this.blocksCache.has(cacheKey)) {
+            return this.blocksCache.get(cacheKey);
         } else {
             const query = `
             SELECT * FROM blocks
@@ -34,13 +43,15 @@ class BlocksService {
                 replacements: { userId, blockedUserId },
                 type: QueryTypes.SELECT
             });
-            return isBlocked.length > 0;
+            const result = isBlocked.length > 0;
+            this.blocksCache.set(cacheKey, result);
+            return result;
         }
     }
 
     public async deleteBlock(userId: number, blockedUserId: number) {
         const cacheKey = this.getCacheKeyForIsBlocked(userId, blockedUserId);
-        cache.delete(cacheKey);
+        this.blocksCache.delete(cacheKey);
         const query = `
             DELETE FROM blocks
             WHERE userId = :userId AND blockedUserId = :blockedUserId

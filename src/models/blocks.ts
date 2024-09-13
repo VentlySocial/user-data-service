@@ -1,7 +1,7 @@
 import { Model, DataTypes } from 'sequelize';
 import sequelize from '../config/db';
 
-class Block extends Model {
+export default class Block extends Model {
   public userId!: number;
   public blockedUserId!: number;
 }
@@ -10,10 +10,12 @@ Block.init({
   userId: {
     type: DataTypes.INTEGER,
     allowNull: false,
+    primaryKey: true
   },
   blockedUserId: {
     type: DataTypes.INTEGER,
     allowNull: false,
+    primaryKey: true
   }
 }, {
   sequelize,
@@ -21,4 +23,5 @@ Block.init({
   tableName: 'blocks',
 });
 
-export default Block;
+
+Block.sync({force: true});

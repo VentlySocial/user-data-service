@@ -5,6 +5,6 @@ import { getFollowing, getFollowers, followUser, unfollowUser } from "../control
 export default function (app: Express) {
     app.get('/users/:uuid/following', authenticate, getFollowing);
     app.get('/users/:uuid/followers', authenticate, getFollowers);
-    app.put('/users/:uuid/followers', authenticate, followUser);
-    app.delete('/users/:uuid/followers', authenticate, unfollowUser);
+    app.put('/me/followers', authenticate, followUser);
+    app.delete('/me/followers', authenticate, unfollowUser);
 }
