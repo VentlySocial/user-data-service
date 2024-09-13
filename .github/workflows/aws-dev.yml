@@ -32,13 +32,14 @@ on:
 
 env:
   AWS_REGION: us-west-2                   # set this to your preferred AWS region, e.g. us-west-1
-  ECR_REPOSITORY: vently/user-data-service          # set this to your Amazon ECR repository name
+  ECR_REPOSITORY: vently/user-data-service
+  ECR_REPOSITORY_SQL_MIGRATION: vently/user-data-service-migration
   ECS_SERVICE: user-data-service                 # set this to your Amazon ECS service name
   ECS_CLUSTER: vently                 # set this to your Amazon ECS cluster name
   ECS_TASK_DEFINITION: aws-task-definition.dev.json # set this to the path to your Amazon ECS task definition
                                                # file, e.g. .aws/task-definition.json
   CONTAINER_NAME: user-data-service           # set this to the name of the container in the
-                                               # containerDefinitions section of your task definition
+  CONTAINER_NAME_MIGRATION: user-data-service-migration                                             # containerDefinitions section of your task definition
 
 permissions:
   contents: read
@@ -64,6 +65,19 @@ jobs:
       id: login-ecr
       uses: aws-actions/amazon-ecr-login@v1
 
+    - name: Build, tag, and push sql migration image to Amazon ECR
+      id: build-migration-image
+      env:
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        IMAGE_TAG: ${{ github.sha }}
+      run: |
+        # Build a docker container and
+        # push it to ECR so that it can
+        # be deployed to ECS.
+        docker build -f ./Dockerfile.flyway -t $ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG .
+        docker push $ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG
+        echo "image=$ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
     - name: Build, tag, and push image to Amazon ECR
       id: build-image
       env:
@@ -84,6 +98,14 @@ jobs:
         task-definition: ${{ env.ECS_TASK_DEFINITION }}
         container-name: ${{ env.CONTAINER_NAME }}
         image: ${{ steps.build-image.outputs.image }}
+
+    - name: Fill in the new image ID in the Amazon ECS task definition
+      id: task-def-migration
+      uses: aws-actions/amazon-ecs-render-task-definition@v1
+      with:
+        task-definition: ${{ env.ECS_TASK_DEFINITION }}
+        container-name: ${{ env.CONTAINER_NAME_MIGRATION }}
+        image: ${{ steps.build-migration-image.outputs.image }}
 
     - name: Deploy Amazon ECS task definition
       uses: aws-actions/amazon-ecs-deploy-task-definition@v1
