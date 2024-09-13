@@ -13,7 +13,7 @@
                     "appProtocol": "http"
                 }
             ],
-            "essential": false,
+            "essential": true,
             "environment": [
                 {
                     "name": "rds_host",
