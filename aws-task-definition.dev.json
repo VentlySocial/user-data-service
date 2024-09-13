@@ -1,5 +1,4 @@
 {
-    "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/user-data-service:2",
     "containerDefinitions": [
         {
             "name": "user-data-service",
@@ -56,17 +55,17 @@
                     "awslogs-stream-prefix": "ecs"
                 }
             },
-            "systemControls": []
+            "systemControls": [],
+            "dependsOn": [{
+                "condition": "COMPLETED",
+                "containerName": "user-data-service-migration"
+            }]
         },
         {
             "name": "user-data-service-migration",
             "image": "flyway/flyway:9-alpine",
             "cpu": 0,
             "essential": false,
-            "dependsOn": [{
-                "condition": "COMPLETED",
-                "containerName": "user-data-service"
-            }],
             "environment": [
                 {
                     "name": "FLYWAY_URL",
@@ -105,10 +104,6 @@
     "networkMode": "awsvpc",
     "volumes": [],
     "placementConstraints": [],
-    "compatibilities": [
-        "EC2",
-        "FARGATE"
-    ],
     "requiresCompatibilities": [
         "FARGATE"
     ],
