@@ -62,7 +62,11 @@
             "name": "user-data-service-migration",
             "image": "flyway/flyway:9-alpine",
             "cpu": 0,
-            "essential": true,
+            "essential": false,
+            "dependsOn": {
+                "condition": "COMPLETED",
+                "containerName": "user-data-service"
+            },
             "environment": [
                 {
                     "name": "FLYWAY_URL",
