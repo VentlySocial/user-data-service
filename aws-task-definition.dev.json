@@ -1,7 +1,9 @@
 {
+    "taskDefinitionArn": "arn:aws:ecs:us-west-2:122610503344:task-definition/user-data-service",
     "containerDefinitions": [
         {
             "name": "user-data-service",
+            "image": "122610503344.dkr.ecr.us-west-2.amazonaws.com/user-data-service:latest",
             "cpu": 0,
             "portMappings": [
                 {
@@ -54,6 +56,7 @@
         },
         {
             "name": "user-data-service-migration",
+            "image": "122610503344.dkr.ecr.us-west-2.amazonaws.com/user-data-service-migration:latest",
             "cpu": 0,
             "essential": false,
             "environment": [
