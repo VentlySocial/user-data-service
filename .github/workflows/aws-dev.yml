@@ -76,7 +76,7 @@ jobs:
         # be deployed to ECS.
         docker build -f ./Dockerfile.flyway -t $ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG .
         docker push $ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG
-        echo "image=$ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG" >> $GITHUB_OUTPUT
+        echo "migrationimage=$ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
     - name: Build, tag, and push image to Amazon ECR
       id: build-image
@@ -105,7 +105,7 @@ jobs:
       with:
         task-definition: ${{ steps.task-def.outputs.task-definition }}
         container-name: ${{ env.CONTAINER_NAME_MIGRATION }}
-        image: ${{ steps.build-migration-image.outputs.image }}
+        image: ${{ steps.build-migration-image.outputs.migrationimage }}
 
     - name: Deploy Amazon ECS task definition
       uses: aws-actions/amazon-ecs-deploy-task-definition@v1
