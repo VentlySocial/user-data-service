@@ -36,7 +36,7 @@ env:
   ECR_REPOSITORY_SQL_MIGRATION: vently/user-data-service-migration
   ECS_SERVICE: user-data-service                 # set this to your Amazon ECS service name
   ECS_CLUSTER: vently                 # set this to your Amazon ECS cluster name
-  ECS_TASK_DEFINITION: aws-task-definition.dev.json # set this to the path to your Amazon ECS task definition
+  ECS_TASK_DEFINITION: .aws/aws-task-definition.dev.json # set this to the path to your Amazon ECS task definition
                                                # file, e.g. .aws/task-definition.json
   CONTAINER_NAME: user-data-service           # set this to the name of the container in the
   CONTAINER_NAME_MIGRATION: user-data-service-migration                                             # containerDefinitions section of your task definition
@@ -110,7 +110,7 @@ jobs:
     - name: Deploy Amazon ECS task definition
       uses: aws-actions/amazon-ecs-deploy-task-definition@v1
       with:
-        task-definition: ${{ steps.task-def.outputs.task-definition }}
+        task-definition: ${{ steps.task-def-migration.outputs.task-definition }}
         service: ${{ env.ECS_SERVICE }}
         cluster: ${{ env.ECS_CLUSTER }}
         wait-for-service-stability: true
