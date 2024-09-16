@@ -24,12 +24,8 @@
                     "value": "dev"
                 },
                 {
-                    "name": "COGNITO_CLIENT_ID",
-                    "value": "4c1rpg3pnmnahtopbtsvha225c"
-                },
-                {
-                    "name": "COGNITO_USER_POOL_ID",
-                    "value": "us-west-2_tXBtuJsfO"
+                    "name": "PORT",
+                    "value": "3000"
                 }
             ],
             "mountPoints": [],
@@ -71,7 +67,7 @@
             "secrets": [
                 {
                     "name": "FLYWAY_USER",
-                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi:user::"
+                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi:username::"
                 },
                 {
                     "name": "FLYWAY_PASSWORD",
