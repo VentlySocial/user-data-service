@@ -2,7 +2,6 @@
     "containerDefinitions": [
         {
             "name": "user-data-service",
-            "image": "122610503344.dkr.ecr.us-west-2.amazonaws.com/vently/user-data-service:efeb608447b98c6848ded5ed10fdc4c1aa7ba4d0",
             "cpu": 0,
             "portMappings": [
                 {
@@ -55,7 +54,6 @@
         },
         {
             "name": "user-data-service-migration",
-            "image": "flyway/flyway:9-alpine",
             "cpu": 0,
             "essential": false,
             "environment": [
@@ -67,11 +65,11 @@
             "secrets": [
                 {
                     "name": "FLYWAY_USER",
-                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi:username::"
+                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi:username"
                 },
                 {
                     "name": "FLYWAY_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi:password::"
+                    "valueFrom": "arn:aws:secretsmanager:us-west-2:122610503344:secret:rds!cluster-1a1cb9c4-5890-4dd2-a71c-e12308d8a94a-6BCoMi:password"
                 }
             ],
             "mountPoints": [],
