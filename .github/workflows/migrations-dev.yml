@@ -50,9 +50,9 @@ jobs:
         # Build a docker container and
         # push it to ECR so that it can
         # be deployed to ECS.
-        docker build -f ./Dockerfile.flyway -t $ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG .
-        docker push $ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG
-        echo "migrationimage=$ECR_REGISTRY/$ECR_REPOSITORY_SQL_MIGRATION:$IMAGE_TAG" >> $GITHUB_OUTPUT
+        docker build -f ./Dockerfile.flyway -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+        docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+        echo "migrationimage=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
     - name: Fill in the new image ID in the Amazon ECS task definition
       id: task-def-migration
