@@ -6,6 +6,8 @@ on:
     branches: [ "development" ]
     paths:
       - 'src/db/migrations/**'
+      - 'Dockerfile.flyway'
+      - '.aws/user-data-service-migration.dev.json'
 
 
 env:

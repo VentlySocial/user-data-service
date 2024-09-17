@@ -2,4 +2,4 @@ FROM flyway/flyway:9-alpine
 
 COPY src/db/migrations /flyway/sql
 
-CMD ["migrate", "-repair"]
+CMD ["flyway", "repair"]
