@@ -4,10 +4,6 @@ import { LRUCache } from 'lru-cache';
 import Block from '../models/blocks';
 import User from '../models/user';
 class BlocksService {
-    constructor() {
-        Block.sync();
-    }
-
     private blocksCache = new LRUCache<string, boolean>({
         max: 1000000
     });
