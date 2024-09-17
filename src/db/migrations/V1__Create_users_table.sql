@@ -1,5 +1,5 @@
 CREATE DATABASE IF NOT EXISTS `user-data-service`;
-USE `user-data-service`; 
+USE `user-data-service`;
 
 CREATE TABLE IF NOT EXISTS "blocks" (
 	"userId"	INTEGER NOT NULL,
