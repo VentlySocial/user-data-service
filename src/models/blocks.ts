@@ -22,6 +22,3 @@ Block.init({
   modelName: 'Block',
   tableName: 'blocks',
 });
-
-
-Block.sync({force: true});
