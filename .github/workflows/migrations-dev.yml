@@ -5,7 +5,7 @@ on:
   push:
     branches: [ "development" ]
     paths:
-      - 'migration/**'
+      - 'src/db/migrations/**'
 
 
 env:
