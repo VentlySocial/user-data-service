@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"id"	INTEGER,
 	"uuid"	VARCHAR(255) NOT NULL,
 	"phoneNumber"	VARCHAR(255) NOT NULL UNIQUE,
-	"is_confirmed"	TINYINT(1) NOT NULL DEFAULT 0,
+	"isConfirmed"	TINYINT(1) NOT NULL DEFAULT 0,
 	"firstName"	VARCHAR(255),
 	"lastName"	VARCHAR(255),
 	"bio"	VARCHAR(255),

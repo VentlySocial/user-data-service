@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import blocksService from '../services/blocksService';
+import usersService from '../services/usersService';
 
 export const getBlocks = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user!.id;
@@ -10,18 +11,18 @@ export const getBlocks = async (req: AuthenticatedRequest, res: Response) => {
 
 export const createBlock = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user!.id;
-    const blockedUserId = parseInt(req.params.uuid);
-    
-    await blocksService.createBlock(userId, blockedUserId);
-    
-    res.sendStatus(200);
+    const blockedUserId = await usersService.getIdFromUuid(req.params.uuid);
+    if(blockedUserId) {
+        await blocksService.createBlock(userId, blockedUserId);
+        res.sendStatus(200);
+    }
 };
 
 export const removeBlock = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user!.id;
-    const blockedUserId = parseInt(req.params.uuid);
-    
-    await blocksService.deleteBlock(userId, blockedUserId);
-    
-    res.sendStatus(200);
+    const blockedUserId = await usersService.getIdFromUuid(req.params.uuid);
+    if(blockedUserId) {
+        await blocksService.deleteBlock(userId, blockedUserId);
+        res.sendStatus(200);
+    }
 };

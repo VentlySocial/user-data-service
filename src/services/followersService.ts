@@ -1,5 +1,6 @@
 import Following from "../models/following";
 import { LRUCache } from "lru-cache";
+import usersService from "./usersService";
 
 class FollowersService {
 
@@ -15,20 +16,20 @@ class FollowersService {
         if (this.followersCache.has(userId)) {
             return this.followersCache.get(userId);
         } else {
-            const users = await Following.findAll({
+            const userIds = await Following.findAll({
                 attributes: ['userId'],
                 where: { followingId: userId },
             }).then(f => f.map(f => {
                 return f.userId;
             }));
 
-            if (users.length > 0) {
-                this.followersCache.set(userId, users);
+            if (userIds.length > 0) {
+                this.followersCache.set(userId, userIds);
             } else {
                 this.followersCache.set(userId, []);
             }
 
-            return users;
+            return userIds;
         }
     }
 

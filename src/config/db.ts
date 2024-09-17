@@ -13,6 +13,7 @@ if (process.env.env === 'local') {
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');
+
   sequelize = new Sequelize({
     dialect: 'mysql',
     host: process.env.rds_host || 'localhost',
@@ -21,6 +22,7 @@ else {
     password: rdsCredentials.password,
     database: "user-data-service"
   });
+
 }
 
 

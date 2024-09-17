@@ -22,7 +22,7 @@ class UsersService {
             }
         }
     }
-
+    
     public removeUserFromCache(userId: number): void {
         this.userCache.delete(userId);
     }
@@ -72,6 +72,11 @@ class UsersService {
             throw new Error('User not found');
         }
         return user;
+    }
+
+    public async getUsers() {
+        const users = await User.findAll();
+        return users;
     }
 }
 

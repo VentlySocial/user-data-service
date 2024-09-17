@@ -10,7 +10,8 @@ export class User extends Model {
   public bio?: string;
   public profilePhotoId?: string;
   public profilePhotoBlurhash?: string;
-  public is_confirmed!: boolean;
+  public isConfirmed!: boolean;
+  public isActive!: boolean;
   
   public transformForResponse(includeFollowers: boolean): object {
     return {
@@ -42,7 +43,7 @@ User.init({
     allowNull: false,
     unique: true
   },
-  is_confirmed: {
+  isConfirmed: {
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: false

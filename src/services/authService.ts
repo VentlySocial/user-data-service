@@ -133,8 +133,8 @@ class AuthService {
         smsVerification.isFulfilled = true;
         await smsVerification.save();
 
-        if (!user.is_confirmed) {
-            user.is_confirmed = true;
+        if (!user.isConfirmed) {
+            user.isConfirmed = true;
             await user.save();
         }
 

@@ -20,3 +20,5 @@ authRoutes(app);
 app.listen(config.port, async () => {
   console.log(`Server is running on port ${config.port}`);
 });
+
+export default app

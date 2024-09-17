@@ -40,6 +40,15 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
     }
 };
 
+export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const users = await usersService.getUsers();
+        return res.status(200).json({ users });
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
 export const getCurrentUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
         return res.status(200).json(req.user?.transformForResponse(true));
