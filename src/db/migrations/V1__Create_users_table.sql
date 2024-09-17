@@ -48,4 +48,4 @@ CREATE INDEX IF NOT EXISTS `followings_following_id_user_id` ON `followings` (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `users_uuid` ON `users` (
 	`uuid`
-);
+); 
