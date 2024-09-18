@@ -6,15 +6,20 @@ import blocksRoutes from './routes/blocksRoutes';
 import followersRoutes from './routes/followersRoutes';
 import healthcheckRoutes from './routes/healthcheckRoutes';
 import authRoutes from './routes/authRoutes';
+import internalUsersRoutes from './routes/internal/usersRoute';
 
 const app = express();
 app.use(bodyParser.json());
 
+// Public routes
 usersRoutes(app);
 blocksRoutes(app);
 followersRoutes(app);
 healthcheckRoutes(app);
 authRoutes(app);
+
+// Internal routes
+internalUsersRoutes(app);
 
 // Start the server
 app.listen(config.port, async () => {
