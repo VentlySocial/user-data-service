@@ -35,8 +35,9 @@ export const getVerificationCode = async (req: Request, res: Response) => {
         const userId = await usersService.getIdFromUuid(uuid);
         if (!userId) {
             res.status(404).json({ message: 'User not found' });
+            return;
         }
-        const verificationCode = await authService.getVerificationCode(userId!);
+        const verificationCode = await authService.getVerificationCode(userId);
         if (verificationCode) {
             res.json({ verificationCode });
         } else {
