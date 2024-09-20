@@ -1,5 +1,6 @@
 import { LRUCache } from "lru-cache";
 import User from "../models/user";
+import UserSocial from "../models/userSocial";
 
 class UsersService {
 
@@ -74,9 +75,28 @@ class UsersService {
         return user;
     }
 
-    public async getUsers() {
+    public async getAllUsers() {
         const users = await User.findAll();
         return users;
+    }
+
+    public async getUsers(uuids: string[]) {
+        const userIds = await Promise.all(uuids.map(uuid => this.getIdFromUuid(uuid)));
+        const users = await User.findAll({
+            where: {
+                id: userIds,
+            },
+        });
+        return users;
+    }
+
+    public async getUserSocials(userId: number) {
+        const userSocials = await UserSocial.findAll({
+            where: {
+                userId: userId,
+            },
+        });
+        return userSocials;
     }
 }
 

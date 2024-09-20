@@ -33,6 +33,16 @@ class FollowersService {
         }
     }
 
+    public async getNumberOfFollowers(userId: number): Promise<number> {
+        const followers = await this.getFollowersFromCache(userId);
+        return followers ? followers.length : 0;
+    }
+
+    public async getNumberOfFollowing(userId: number): Promise<number> {
+        const following = await this.getFollowingFromCache(userId);
+        return following ? following.length : 0;
+    }
+
     public async getFollowingFromCache(userId: number) {
         if (this.followingCache.has(userId)) {
             return this.followingCache.get(userId);

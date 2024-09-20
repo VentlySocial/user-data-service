@@ -27,6 +27,8 @@ export const getFollowing = async (req: AuthenticatedRequest, res: Response) => 
 
 };
 
+
+
 export const getFollowers = async (req: AuthenticatedRequest, res: Response) => {
     const userId = await usersService.getIdFromUuid(req.params.uuid);
     if(userId) {

@@ -14,3 +14,13 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
+
+export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { uuids } = req.body;
+        const users = await usersService.getUsers(uuids);
+        return res.status(200).json({ users });
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
