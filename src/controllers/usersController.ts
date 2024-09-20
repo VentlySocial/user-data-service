@@ -68,7 +68,24 @@ export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
 
 export const getCurrentUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
-        return res.status(200).json(req.user?.transformForResponse(true));
+
+        const user = req.user!;
+
+        const response = {
+            uuid: user.uuid,
+            name: user.firstName + ' ' + user.lastName,
+            photo: user.profilePhotoId,
+            photoBlurHash: user.profilePhotoBlurhash,
+            socials: (await usersService.getUserSocials(user.id)).map((social: UserSocial) => ({
+                type: social.socialTypeId,
+                username: social.username
+            })),
+            bio: user.bio,
+            follower_count: await followersService.getNumberOfFollowers(user.id),
+            following_count: await followersService.getNumberOfFollowing(user.id)
+        }
+
+        return res.status(200).json(response);
     } catch (error) {
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });
