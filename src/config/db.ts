@@ -9,7 +9,7 @@ if (process.env.env === 'local') {
     storage: './database.sqlite'
   });
 
-  sequelize.sync();
+  sequelize.sync({ force: true });
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');

@@ -1,16 +1,16 @@
 import { Model, DataTypes } from 'sequelize';
 import sequelize from '../config/db';
 import { User } from './user';
-import { Business } from './business';
+import { Organization } from './organization';
 
-export class UserBusiness extends Model {
+export class UserOrganization extends Model {
     public userId!: number;
-    public businessId!: number;
+    public organizationId!: number;
     public readonly createdAt!: Date;
     public readonly updatedAt!: Date;
 }
 
-UserBusiness.init(
+UserOrganization.init(
     {
         userId: {
             type: DataTypes.INTEGER.UNSIGNED,
@@ -20,17 +20,17 @@ UserBusiness.init(
                 key: 'id',
             },
         },
-        businessId: {
+        organizationId: {
             type: DataTypes.INTEGER.UNSIGNED,
             primaryKey: true,
             references: {
-                model: Business,
+                model: Organization,
                 key: 'id',
             },
         },
     },
     {
-        tableName: 'user_businesses',
+        tableName: 'user_organizations',
         sequelize, // passing the `sequelize` instance is required
     }
 );
