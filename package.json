@@ -5,6 +5,7 @@
   "scripts": {
     "start": "ts-node src/index.ts",
     "build": "tsc",
+    "debug": "ts-node --inspect src/index.ts",
     "test": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "local": "docker build -f Dockerfile.local -t user-data-service .",
     "dev": "docker build -f Dockerfile.dev -t user-data-service .",

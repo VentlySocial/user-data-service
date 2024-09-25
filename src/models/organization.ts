@@ -11,6 +11,9 @@ export class Organization extends Model {
     public profilePhotoId?: string;
     public profilePhotoBlurhash?: string;
     public cityId!: string;
+    public address?: string;
+    public latitude?: number;
+    public longitude?: number;
     public readonly createdAt!: Date;
     public readonly updatedAt!: Date;
 
@@ -51,6 +54,18 @@ Organization.init(
         cityId: {
             type: DataTypes.STRING,
             allowNull: false,
+        },
+        address: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
+        latitude: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+        },
+        longitude: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
         },
     },
     {

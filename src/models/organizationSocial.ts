@@ -30,10 +30,17 @@ OrganizationSocial.init({
   sequelize,
   modelName: 'OrganizationSocial',
   tableName: 'organization_socials',
-  indexes: [
-    {
-      unique: true,
-      fields: ['socialTypeId', 'username']
-    }
-  ]
 });
+
+export function getSocialType(platform: string): number {
+  switch (platform) {
+    case 'twitter':
+      return 1;
+    case 'instagram':
+      return 2;
+    case 'facebook':
+      return 3;
+  }
+
+  return 0;
+};

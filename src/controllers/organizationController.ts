@@ -3,14 +3,39 @@ import organizationService from '../services/organizationService';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import usersService from '../services/usersService';
 import { translateOrganization } from '../models/organization';
+import { v4 as uuidv4 } from 'uuid';
 
 class OrganizationController {
   async createOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const { name, bio } = req.body;
-      const organization = await organizationService.createOrganization(req.user!.id, name, bio);
-      res.status(201).json(translateOrganization(organization));
+      const { name, bio, cityId, profilePhotoId, profilePhotoBlurhash, socials, address, latitude, longitude } = req.body;
+
+      const newOrg = {
+        name: name,
+        uuid: uuidv4().toString(),
+        bio: bio,
+        profilePhotoId: profilePhotoId,
+        profilePhotoBlurhash: profilePhotoBlurhash,
+        cityId: cityId,
+        address: address,
+        latitude: latitude,
+        longitude: longitude
+      }
+
+      const organization = await organizationService.createOrganization(newOrg);
+
+      console.log(socials)
+
+      await organizationService.addOrganizationOwner(organization.id, req.user!.id);
+
+      for (const social of socials) {
+        await organizationService.addOrganizationSocial(organization.id, social.platform, social.username);
+      }
+
+      res.status(201).json(await translateOrganization(organization));
     } catch (error) {
+      console.log(error)
+
       res.status(500).json({ error: 'Failed to create organization' });
     }
   }
@@ -27,9 +52,13 @@ class OrganizationController {
 
       const followers = await organizationService.getOrganizationFollowers(organizationId);
 
-      const response = followers.map(async follower => {
+      console.log(followers)
+
+      const response = await Promise.all(followers.map(async follower => {
 
         const user = await usersService.getUserFromCache(follower);
+
+        console.log(user)
 
         return {
           id: user?.uuid,
@@ -37,8 +66,7 @@ class OrganizationController {
           photoId: user?.profilePhotoId,
           photoBlurhash: user?.profilePhotoBlurhash
         }
-      })
-
+      }))
 
       res.json(response);
     } catch (error) {
@@ -59,7 +87,7 @@ class OrganizationController {
 
       const organization = await organizationService.getOrganizationById(id);
       if (organization) {
-        res.json(translateOrganization(organization));
+        res.json(await translateOrganization(organization));
       } else {
         res.status(404).json({ error: 'Organization not found' });
       }
@@ -106,9 +134,9 @@ class OrganizationController {
   async getAllOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const organizations = await organizationService.getAllOrganizations();
-      const response = organizations.map(async organization => {
-        return translateOrganization(organization);
-      })
+      const response = await Promise.all(organizations.map(async organization => {
+        return await translateOrganization(organization);
+      }))
       res.json(response);
     } catch (error) {
       res.status(500).json({ error: 'Failed to get organizations' });

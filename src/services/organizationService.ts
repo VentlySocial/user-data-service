@@ -5,6 +5,7 @@ import OrganizationOwnerInvitation from '../models/organizationOwnerInvitation';
 import { Op, where } from 'sequelize';
 import { LRUCache } from 'lru-cache';
 import OrganizationOwner from '../models/organizationOwner';
+import OrganizationSocial, { getSocialType } from '../models/organizationSocial';
 
 class OrganizationService {
 
@@ -62,12 +63,18 @@ class OrganizationService {
     return !!organizationOwner;
   }
 
-  async createOrganization(userid: number, name: string, bio?: string): Promise<Organization> {
-    return Organization.create({ userid, name, bio });
+  async createOrganization(org: any): Promise<Organization> {
+    return Organization.create(org);
   }
 
   async getOrganizationById(id: number): Promise<Organization | null> {
     return Organization.findByPk(id);
+  }
+
+  public async getOrganizationsByUuids(uuids: number[]): Promise<Organization[]> {
+    return Organization.findAll({
+      where: { uuid: uuids }
+    });
   }
 
   async updateOrganization(id: number, data: Partial<Organization>): Promise<[number, Organization[]]> {
@@ -212,6 +219,23 @@ class OrganizationService {
   async getAllOrganizations(): Promise<Organization[]> {
     return Organization.findAll();
   }
+
+    // Start Generation Here
+    public async addOrganizationOwner(organizationId: number, userId: number): Promise<void> {
+      const existingOwner = await OrganizationOwner.findOne({
+        where: { organizationId, userId }
+      });
+      if (existingOwner) {
+        throw new Error('User is already an owner of this organization');
+      }
+
+      await OrganizationOwner.create({ organizationId, userId });
+    }
+
+    public async addOrganizationSocial(organizationId: number, platform: string, username: string): Promise<void> {
+      const socialTypeId = getSocialType(platform);
+      await OrganizationSocial.create({ organizationId, socialTypeId, username });
+    }
 }
 
 export default new OrganizationService();
