@@ -1,0 +1,21 @@
+meta {
+  name: Invite organization owner
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}organizations/:uuid/invites
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+{
+  "userid": ""
+}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Get organization followers
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}organizations/:uuid/followers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

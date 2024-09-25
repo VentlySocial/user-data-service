@@ -2,11 +2,68 @@ import { Organization } from '../models/organization';
 import { User } from '../models/user';
 import OrganizationFollower from '../models/organizationFollower';
 import OrganizationOwnerInvitation from '../models/organizationOwnerInvitation';
-import { Op } from 'sequelize';
+import { Op, where } from 'sequelize';
+import { LRUCache } from 'lru-cache';
+import OrganizationOwner from '../models/organizationOwner';
 
 class OrganizationService {
-  async createOrganization(name: string, bio?: string): Promise<Organization> {
-    return Organization.create({ name, bio });
+
+  private followersCache = new LRUCache<number, number>({
+    max: 100000
+  });
+
+  private uuidCache = new LRUCache<string, number>({
+    max: 1000000
+  });
+
+  public async getIdFromUuid(uuid: string) {
+    if (this.uuidCache.has(uuid)) {
+      return this.uuidCache.get(uuid);
+    } else {
+      const id = await Organization.findOne({
+        attributes: ['id'],
+        where: { uuid: uuid },
+      }).then(organization => organization?.id);
+
+      if (id) {
+        this.uuidCache.set(uuid, id);
+      }
+
+      return id;
+    }
+  }
+
+  public async getOrganizationFollowerCount(organizationId: number): Promise<number> {
+    if (this.followersCache.has(organizationId)) {
+      return this.followersCache.get(organizationId) || 0;
+    } else {
+      // Start Generation Here
+      const followers = await OrganizationFollower.count({
+        where: { organizationId }
+      });
+      if (followers) {
+        this.followersCache.set(organizationId, followers);
+
+        return followers;
+      } else {
+        this.followersCache.set(organizationId, 0);
+        return 0;
+      }
+    }
+  }
+
+  public async isUserOwnerOfOrganization(userId: number, organizationId: number): Promise<boolean> {
+    const organizationOwner = await OrganizationOwner.findOne({
+      where: {
+        userId,
+        organizationId,
+      },
+    });
+    return !!organizationOwner;
+  }
+
+  async createOrganization(userid: number, name: string, bio?: string): Promise<Organization> {
+    return Organization.create({ userid, name, bio });
   }
 
   async getOrganizationById(id: number): Promise<Organization | null> {
@@ -37,6 +94,8 @@ class OrganizationService {
     }
 
     await OrganizationFollower.create({ organizationId, userId });
+
+    this.followersCache.delete(organizationId);
   }
 
   async unfollowOrganization(organizationId: number, userId: number): Promise<void> {
@@ -49,15 +108,14 @@ class OrganizationService {
     }
 
     await organizationFollower.destroy();
+
+    this.followersCache.delete(organizationId);
   }
 
-  async getOrganizationFollowers(organizationId: number): Promise<User[]> {
-    const organization = await Organization.findByPk(organizationId);
-    if (!organization) {
-      throw new Error('Organization not found');
-    }
-
-    return organization.getFollowers();
+  async getOrganizationFollowers(organizationId: number): Promise<number[]> {
+    const followers = await OrganizationFollower.findAll({ attributes: ['userId'], where: { organizationId } });
+    
+    return followers.map(follower => follower.userId);
   }
 
   async inviteOwner(organizationId: number, invitedUserId: number, invitedByUserId: number): Promise<OrganizationOwnerInvitation> {
@@ -149,6 +207,10 @@ class OrganizationService {
         },
       ],
     });
+  }
+
+  async getAllOrganizations(): Promise<Organization[]> {
+    return Organization.findAll();
   }
 }
 

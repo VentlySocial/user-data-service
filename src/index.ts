@@ -7,6 +7,7 @@ import followersRoutes from './routes/followersRoutes';
 import healthcheckRoutes from './routes/healthcheckRoutes';
 import authRoutes from './routes/authRoutes';
 import internalUsersRoutes from './routes/internal/usersRoute';
+import organizationRoutes from './routes/organizationRoutes';
 
 const app = express();
 app.use(bodyParser.json());
@@ -17,6 +18,7 @@ blocksRoutes(app);
 followersRoutes(app);
 healthcheckRoutes(app);
 authRoutes(app);
+organizationRoutes(app);
 
 // Internal routes
 internalUsersRoutes(app);

@@ -1,6 +1,7 @@
 import { Model, DataTypes } from 'sequelize';
 import sequelize from '../config/db';
 import { User } from './user';
+import organizationService from '../services/organizationService';
 
 export class Organization extends Model {
     public id!: number;
@@ -58,4 +59,15 @@ Organization.init(
     }
 );
 
+export async function translateOrganization(organization: Organization): Promise<any> {
+    return {
+        uuid: organization.uuid,
+        name: organization.name,
+        bio: organization.bio,
+        profilePhotoId: organization.profilePhotoId,
+        profilePhotoBlurhash: organization.profilePhotoBlurhash,
+        cityId: organization.cityId,
+        follower_count: await organizationService.getOrganizationFollowerCount(organization.id),
+    };
+}
 export default Organization;

@@ -1,0 +1,21 @@
+meta {
+  name: Accept owner invite
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}organizations/:uuid/invitations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+{
+  "accept": true,
+}
+}
