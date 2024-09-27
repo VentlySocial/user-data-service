@@ -234,6 +234,7 @@ class OrganizationService {
 
     public async addOrganizationSocial(organizationId: number, platform: string, username: string): Promise<void> {
       const socialTypeId = getSocialType(platform);
+
       await OrganizationSocial.create({ organizationId, socialTypeId, username });
     }
 }
