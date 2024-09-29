@@ -2,6 +2,26 @@ import { Response } from 'express';
 import { AuthenticatedRequest } from '../../middlewares/auth';
 import usersService from '../../services/usersService';
 
+export const getUserByPhoneNumber = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { phoneNumber } = req.body;
+        const user = await usersService.getUserByPhoneNumber(phoneNumber);
+        return res.status(200).json({ user });
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+export const createUserForPhoneNumber = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { phoneNumber, firstName, lastName } = req.body;
+        const user = await usersService.createUserForPhoneNumber(phoneNumber, firstName, lastName);
+        return res.status(200).json({ user });
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
 export const getUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
         const { uuid } = req.params;

@@ -98,6 +98,25 @@ class UsersService {
         });
         return userSocials;
     }
+
+    public async getUserByPhoneNumber(phoneNumber: string) {
+        const user = await User.findOne({
+            where: {
+                phoneNumber: phoneNumber,
+            },
+        });
+        return user;
+    }
+
+    public async createUserForPhoneNumber(phoneNumber: string, firstName: string, lastName: string) {
+        const user = await User.create({
+            phoneNumber: phoneNumber,
+            firstName: firstName,
+            lastName: lastName,
+            isConfirmed: false
+        });
+        return user;
+    }
 }
 
 export default new UsersService();

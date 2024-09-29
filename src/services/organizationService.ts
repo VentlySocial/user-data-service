@@ -237,6 +237,25 @@ class OrganizationService {
 
       await OrganizationSocial.create({ organizationId, socialTypeId, username });
     }
+
+
+  public async getOrganizationsForUser(userId: number): Promise<Organization[]> {
+    const ownedOrganizations = await OrganizationOwner.findAll({
+      where: { userId },
+      include: [{
+        model: Organization,
+        attributes: ['id', 'name', 'uuid']
+      }]
+    });
+
+     return (await Promise.all(ownedOrganizations.map(async (owner) => {
+      const organization = await this.getOrganizationById(owner.organizationId);
+      if (organization) {
+        return organization;
+      }
+      return null;
+    }))).filter((org): org is Organization => org !== null);
+  }
 }
 
 export default new OrganizationService();

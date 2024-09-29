@@ -1,0 +1,19 @@
+meta {
+  name: Create user for phone number (internal)
+  type: http
+  seq: 4
+}
+
+post {
+  url: /internal/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{SYSTEM_JWT_TOKEN}}
+}
+
+body:json {
+  {"phoneNumber": "", "firstName": "", "lastName": ""}
+}

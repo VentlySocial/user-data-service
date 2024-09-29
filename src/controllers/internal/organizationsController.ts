@@ -1,7 +1,7 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../../middlewares/auth';
 import organizationService from '../../services/organizationService';
-
+import usersService from '../../services/usersService';
 export const getOrganization = async (req: AuthenticatedRequest, res: Response) => {
     try {
         const { uuid } = req.params;
@@ -23,6 +23,20 @@ export const getOrganizations = async (req: AuthenticatedRequest, res: Response)
         const { uuids } = req.body;
         const users = await organizationService.getOrganizationsByUuids(uuids);
         return res.status(200).json({ users });
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+export const getOrganizationsForUser = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { userId } = req.params;
+        const id = await usersService.getIdFromUuid(userId);
+        if (!id) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        const organizations = await organizationService.getOrganizationsForUser(id);
+        return res.status(200).json({ organizations });
     } catch (error) {
         return res.status(500).json({ message: 'Internal server error' });
     }
