@@ -41,6 +41,24 @@ CREATE TABLE "organization_owner_invitations" (
 	FOREIGN KEY("invitedUserId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE,
 	FOREIGN KEY("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
+DROP TABLE IF EXISTS "organization_owners";
+CREATE TABLE "organization_owners" (
+	"organizationId"	INTEGER NOT NULL,
+	"userId"	INTEGER NOT NULL,
+	"createdAt"	DATETIME NOT NULL,
+	"updatedAt"	DATETIME NOT NULL,
+	PRIMARY KEY("organizationId","userId")
+);
+DROP TABLE IF EXISTS "organization_socials";
+CREATE TABLE "organization_socials" (
+	"organizationId"	INTEGER NOT NULL,
+	"socialTypeId"	INTEGER NOT NULL,
+	"username"	VARCHAR(255) NOT NULL,
+	"createdAt"	DATETIME NOT NULL,
+	"updatedAt"	DATETIME NOT NULL,
+	PRIMARY KEY("organizationId","socialTypeId"),
+	FOREIGN KEY("organizationId") REFERENCES "organizations"("id")
+);
 DROP TABLE IF EXISTS "organizations";
 CREATE TABLE "organizations" (
 	"id"	INTEGER,
@@ -50,6 +68,9 @@ CREATE TABLE "organizations" (
 	"profilePhotoId"	VARCHAR(255),
 	"profilePhotoBlurhash"	VARCHAR(255),
 	"cityId"	VARCHAR(255) NOT NULL,
+	"address"	VARCHAR(255),
+	"latitude"	FLOAT,
+	"longitude"	FLOAT,
 	"createdAt"	DATETIME NOT NULL,
 	"updatedAt"	DATETIME NOT NULL,
 	PRIMARY KEY("id" AUTOINCREMENT)
