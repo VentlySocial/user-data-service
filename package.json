@@ -20,6 +20,7 @@
     "@aws-sdk/client-sns": "^3.650.0",
     "aws-jwt-verify": "^4.0.1",
     "aws-sdk": "^2.1685.0",
+    "axios": "^1.7.7",
     "body-parser": "^1.20.2",
     "config": "^3.3.12",
     "dotenv": "^16.4.5",

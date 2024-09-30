@@ -2,17 +2,11 @@ import { User } from '../models/user';
 import SmsVerification from '../models/smsVerification';
 import { Op } from 'sequelize';
 import config from '../config/config';
-import { SNSClient, PublishCommand } from "@aws-sdk/client-sns";
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
+import { noticationsService } from './notifcationsService';
 
 class AuthService {
-    private snsClient: SNSClient;
-
-    constructor() {
-        this.snsClient = new SNSClient({ region: config.awsRegion });
-    }
-
     private normalizePhoneNumber(phoneNumber: string): string {
         // Implement the normalization logic here
         let normalizedNumber = phoneNumber.replace(/\D/g, ''); // Remove non-digit characters
@@ -42,21 +36,6 @@ class AuthService {
         });
     }
 
-    async sendSms(phoneNumber: string, message: string) {
-        const params = {
-            Message: message,
-            PhoneNumber: phoneNumber,
-        };
-
-        try {
-            const command = new PublishCommand(params);
-            await this.snsClient.send(command);
-        } catch (error) {
-            console.error('Error sending SMS:', error);
-            throw new Error('Failed to send SMS');
-        }
-    }
-
     async beginAuthenticate(phoneNumber: string) {
         const normalizedPhoneNumber = this.normalizePhoneNumber(phoneNumber);
 
@@ -78,8 +57,8 @@ class AuthService {
 
         const smsVerification = await this.createSmsVerification(user.id);
 
-        const message = `Your Vently verification code is: ${smsVerification.secretCode}`;
-        await this.sendSms(normalizedPhoneNumber, message);
+
+        await noticationsService.sendVerificationCode(normalizedPhoneNumber, smsVerification.secretCode);
 
         return {
             userId: user.uuid,
