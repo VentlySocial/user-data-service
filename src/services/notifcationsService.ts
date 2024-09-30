@@ -6,7 +6,7 @@ import { normalizePhoneNumber } from "../utils/phoneNumber"
 export class NotificationsService {
     async sendVerificationCode(phoneNumber: string, code: string) {
         const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
-        const response = await axios.get(`${services.notifiationsServiceUrl}/send-verification-code`, {
+        const response = await axios.get(`${services.notifiationsServiceUrl}/internal/send-verification-code`, {
             headers: {
                 Authorization: `Bearer ` + systemAuthToken
             },
