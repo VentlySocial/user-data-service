@@ -7,12 +7,11 @@ export class NotificationsService {
     async sendVerificationCode(phoneNumber: string, code: string) {
         const normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
         const response = await axios.post(`${services.notifiationsServiceUrl}/internal/send-verification-code`, {
+            phoneNumber: normalizedPhoneNumber,
+            code: code
+        }, {
             headers: {
                 Authorization: `Bearer ` + systemAuthToken
-            },
-            params: {
-                phoneNumber: normalizedPhoneNumber,
-                code: code
             }
         });
         return response.data;
