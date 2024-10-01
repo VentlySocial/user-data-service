@@ -121,7 +121,7 @@ class OrganizationService {
 
   async getOrganizationFollowers(organizationId: number): Promise<number[]> {
     const followers = await OrganizationFollower.findAll({ attributes: ['userId'], where: { organizationId } });
-    
+
     return followers.map(follower => follower.userId);
   }
 
@@ -220,42 +220,45 @@ class OrganizationService {
     return Organization.findAll();
   }
 
-    // Start Generation Here
-    public async addOrganizationOwner(organizationId: number, userId: number): Promise<void> {
-      const existingOwner = await OrganizationOwner.findOne({
-        where: { organizationId, userId }
-      });
-      if (existingOwner) {
-        throw new Error('User is already an owner of this organization');
-      }
-
-      await OrganizationOwner.create({ organizationId, userId });
+  // Start Generation Here
+  public async addOrganizationOwner(organizationId: number, userId: number): Promise<void> {
+    const existingOwner = await OrganizationOwner.findOne({
+      where: { organizationId, userId }
+    });
+    if (existingOwner) {
+      throw new Error('User is already an owner of this organization');
     }
 
-    public async addOrganizationSocial(organizationId: number, platform: string, username: string): Promise<void> {
-      const socialTypeId = getSocialType(platform);
+    await OrganizationOwner.create({ organizationId, userId });
+  }
 
-      await OrganizationSocial.create({ organizationId, socialTypeId, username });
-    }
+  public async addOrganizationSocial(organizationId: number, platform: string, username: string): Promise<void> {
+    const socialTypeId = getSocialType(platform);
+
+    await OrganizationSocial.create({ organizationId, socialTypeId, username });
+  }
 
 
   public async getOrganizationsForUser(userId: number): Promise<Organization[]> {
-    const ownedOrganizations = await OrganizationOwner.findAll({
-      where: { userId },
-      include: [{
-        model: Organization,
-        attributes: ['id', 'name', 'uuid']
-      }]
-    });
 
-     return (await Promise.all(ownedOrganizations.map(async (owner) => {
-      const organization = await this.getOrganizationById(owner.organizationId);
-      if (organization) {
-        return organization;
-      }
-      return null;
-    }))).filter((org): org is Organization => org !== null);
+    try {
+      const ownedOrganizations = await OrganizationOwner.findAll({
+        where: { userId },
+        attributes: ['organizationId']
+      });
+
+      return (await Promise.all(ownedOrganizations.map(async (owner) => {
+        const organization = await this.getOrganizationById(owner.organizationId);
+        if (organization) {
+          return organization;
+        }
+        return null;
+      }))).filter((org): org is Organization => org !== null);
+    }
+    catch (error: any) {
+      console.error(error);
+      return [];
+    }
   }
 }
-
 export default new OrganizationService();
