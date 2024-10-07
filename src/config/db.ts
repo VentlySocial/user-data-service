@@ -5,11 +5,15 @@ let sequelize: Sequelize;
 
 if (process.env.env === 'local') {
   sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: './database.sqlite'
+    dialect: 'mysql',
+    host: 'localhost',
+    port: 3306,
+    username: 'root',
+    password: 'root',
+    database: 'user-data-service'
   });
 
-  sequelize.sync();
+  sequelize.sync({force: true});
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');

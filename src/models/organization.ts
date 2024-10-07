@@ -1,7 +1,7 @@
 import { Model, DataTypes } from 'sequelize';
 import sequelize from '../config/db';
-import { User } from './user';
 import organizationService from '../services/organizationService';
+import { Point } from './point';
 
 export class Organization extends Model {
     public id!: number;
@@ -12,15 +12,7 @@ export class Organization extends Model {
     public profilePhotoBlurhash?: string;
     public cityId!: string;
     public address?: string;
-    public latitude?: number;
-    public longitude?: number;
-    public readonly createdAt!: Date;
-    public readonly updatedAt!: Date;
-
-    // Add these methods for TypeScript type checking
-    public addFollower!: (user: User) => Promise<void>;
-    public removeFollower!: (user: User) => Promise<void>;
-    public getFollowers!: () => Promise<User[]>;
+    public location?: Point;
 }
 
 Organization.init(
@@ -59,22 +51,46 @@ Organization.init(
             type: DataTypes.STRING,
             allowNull: true,
         },
-        latitude: {
-            type: DataTypes.FLOAT,
-            allowNull: true,
-        },
-        longitude: {
-            type: DataTypes.FLOAT,
-            allowNull: true,
+        location: {
+            type: new DataTypes.GEOMETRY('POINT', 4326),
+            allowNull: false,
         },
     },
     {
         tableName: 'organizations',
         sequelize,
+        timestamps: true,
+        indexes: [
+            {
+                fields: ['location'],
+                type: 'SPATIAL'
+            }
+        ],
     }
 );
 
-export async function translateOrganization(organization: Organization): Promise<any> {
+export async function translateOrganization(organization: Organization, userId?: number): Promise<any> {
+    
+
+    if (userId) {
+        const isOwner = await organizationService.isUserOwnerOfOrganization(userId, organization.id);
+        const isFollowing = await organizationService.isUserFollowingOrganization(userId, organization.id);
+        return {
+            uuid: organization.uuid,
+            name: organization.name,
+            bio: organization.bio,
+            profilePhotoId: organization.profilePhotoId,
+            profilePhotoBlurhash: organization.profilePhotoBlurhash,
+            cityId: organization.cityId,
+            followerCount: await organizationService.getOrganizationFollowerCount(organization.id),
+            isOwner: isOwner,
+            isFollowing: isFollowing,
+            socials: await organizationService.getOrganizationSocials(organization.id),
+            address: organization.address,
+            location: organization.location
+        };
+    }
+
     return {
         uuid: organization.uuid,
         name: organization.name,
@@ -82,7 +98,11 @@ export async function translateOrganization(organization: Organization): Promise
         profilePhotoId: organization.profilePhotoId,
         profilePhotoBlurhash: organization.profilePhotoBlurhash,
         cityId: organization.cityId,
-        follower_count: await organizationService.getOrganizationFollowerCount(organization.id),
+        followerCount: await organizationService.getOrganizationFollowerCount(organization.id),
+        is_owner: false,
+        is_following: false,
+        address: organization.address,
+        location: organization.location
     };
 }
 export default Organization;

@@ -1,11 +1,12 @@
 import { Organization } from '../models/organization';
 import { User } from '../models/user';
 import OrganizationFollower from '../models/organizationFollower';
-import OrganizationOwnerInvitation from '../models/organizationOwnerInvitation';
+import OrganizationOwnerInvitation, { OrganizationOwnerInvitationStatus } from '../models/organizationOwnerInvitation';
 import { Op, where } from 'sequelize';
 import { LRUCache } from 'lru-cache';
 import OrganizationOwner from '../models/organizationOwner';
-import OrganizationSocial, { getSocialType } from '../models/organizationSocial';
+import OrganizationSocial, { getSocialPlatform, getSocialType } from '../models/organizationSocial';
+import { Social } from '../models/social';
 
 class OrganizationService {
 
@@ -126,71 +127,34 @@ class OrganizationService {
   }
 
   async inviteOwner(organizationId: number, invitedUserId: number, invitedByUserId: number): Promise<OrganizationOwnerInvitation> {
-    const organization = await Organization.findByPk(organizationId);
-    if (!organization) {
-      throw new Error('Organization not found');
-    }
-
-    const invitedUser = await User.findByPk(invitedUserId);
-    if (!invitedUser) {
-      throw new Error('Invited user not found');
-    }
-
-    const invitedByUser = await User.findByPk(invitedByUserId);
-    if (!invitedByUser) {
-      throw new Error('Inviting user not found');
-    }
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7); // Invitation expires in 7 days
-
     return OrganizationOwnerInvitation.create({
       organizationId,
       invitedUserId,
-      invitedByUserId,
-      expiresAt,
+      invitedByUserId
     });
   }
 
-  async acceptOwnerInvitation(invitationId: number, userId: number): Promise<void> {
-    const invitation = await OrganizationOwnerInvitation.findByPk(invitationId);
+  async respondToOwnerInvitation(organizationId: number, userId: number, accepted: boolean): Promise<void> {
+
+    const invitation = await OrganizationOwnerInvitation.findOne({
+      where: {
+        organizationId,
+        invitedUserId: userId,
+        status: OrganizationOwnerInvitationStatus.PENDING
+      },
+    });
+
+
     if (!invitation) {
       throw new Error('Invitation not found');
     }
 
-    if (invitation.invitedUserId !== userId) {
-      throw new Error('User is not the invited user for this invitation');
+    
+    await invitation.update({ status: accepted ? OrganizationOwnerInvitationStatus.ACCEPTED : OrganizationOwnerInvitationStatus.REJECTED });
+
+    if (accepted) {
+      await this.addOrganizationOwner(organizationId, userId);
     }
-
-    if (invitation.status !== 'pending') {
-      throw new Error('Invitation is not pending');
-    }
-
-    if (invitation.expiresAt < new Date()) {
-      throw new Error('Invitation has expired');
-    }
-
-    await invitation.update({ status: 'accepted' });
-
-    // Add logic here to make the user an owner of the organization
-    // This might involve updating a separate table or adding a column to the organizations table
-  }
-
-  async rejectOwnerInvitation(invitationId: number, userId: number): Promise<void> {
-    const invitation = await OrganizationOwnerInvitation.findByPk(invitationId);
-    if (!invitation) {
-      throw new Error('Invitation not found');
-    }
-
-    if (invitation.invitedUserId !== userId) {
-      throw new Error('User is not the invited user for this invitation');
-    }
-
-    if (invitation.status !== 'pending') {
-      throw new Error('Invitation is not pending');
-    }
-
-    await invitation.update({ status: 'rejected' });
   }
 
   async getPendingOwnerInvitations(userId: number): Promise<OrganizationOwnerInvitation[]> {
@@ -238,6 +202,14 @@ class OrganizationService {
     await OrganizationSocial.create({ organizationId, socialTypeId, username });
   }
 
+  public async getOrganizationSocials(organizationId: number): Promise<Social[]> {
+    return (await OrganizationSocial.findAll({ where: { organizationId } })).map((social) => {
+      return {
+        platform: getSocialPlatform(social.socialTypeId),
+        username: social.username
+      }
+    });
+  }
 
   public async getOrganizationsForUser(userId: number): Promise<Organization[]> {
 
@@ -259,6 +231,11 @@ class OrganizationService {
       console.error(error);
       return [];
     }
+  }
+
+  public async isUserFollowingOrganization(userId: number, organizationId: number): Promise<boolean> {
+    const followers = await this.getOrganizationFollowers(organizationId);
+    return followers.includes(userId);
   }
 }
 export default new OrganizationService();

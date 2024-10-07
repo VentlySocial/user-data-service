@@ -12,7 +12,7 @@ export class User extends Model {
   public profilePhotoBlurhash?: string;
   public isConfirmed!: boolean;
   public isActive!: boolean;
-  
+
   public transformForResponse(includeFollowers: boolean): object {
     return {
       uuid: this.uuid,

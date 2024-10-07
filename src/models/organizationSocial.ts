@@ -11,11 +11,7 @@ OrganizationSocial.init({
   organizationId: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    primaryKey: true,
-    references: {
-      model: 'organizations',
-      key: 'id'
-    }
+    primaryKey: true
   },
   socialTypeId: {
     type: DataTypes.INTEGER,
@@ -44,3 +40,16 @@ export function getSocialType(platform: string): number {
 
   return 0;
 };
+
+export function getSocialPlatform(socialTypeId: number): string {
+  switch (socialTypeId) {
+    case 1:
+      return 'twitter';
+    case 2:
+      return 'instagram';
+    case 3:
+      return 'facebook';
+  }
+
+  return '';
+}

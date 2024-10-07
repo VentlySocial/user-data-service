@@ -4,8 +4,6 @@ import sequelize from '../config/db';
 class OrganizationOwner extends Model {
   public organizationId!: number;
   public userId!: number;
-
-  // You can add any additional methods here if needed
 }
 
 OrganizationOwner.init(

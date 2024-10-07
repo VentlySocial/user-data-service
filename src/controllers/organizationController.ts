@@ -2,37 +2,39 @@ import { Request, Response } from 'express';
 import organizationService from '../services/organizationService';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import usersService from '../services/usersService';
-import { translateOrganization } from '../models/organization';
+import Organization, { translateOrganization } from '../models/organization';
 import { v4 as uuidv4 } from 'uuid';
+import { NewOrganization } from '../models/newOrganization';
 
 class OrganizationController {
   async createOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const { name, bio, cityId, profilePhotoId, profilePhotoBlurhash, socials, address, latitude, longitude } = req.body;
 
-      const newOrg = {
-        name: name,
+      const org = {
+        name: req.body.name,
         uuid: uuidv4().toString(),
-        bio: bio,
-        profilePhotoId: profilePhotoId,
-        profilePhotoBlurhash: profilePhotoBlurhash,
-        cityId: cityId,
-        address: address,
-        latitude: latitude,
-        longitude: longitude
-      }
+        bio: req.body.bio,
+        profilePhotoId: req.body.profilePhotoId,
+        profilePhotoBlurhash: req.body.profilePhotoBlurhash,
+        cityId: req.body.cityId,
+        address: req.body.address,
+        location: req.body.location
+      };
 
-      const organization = await organizationService.createOrganization(newOrg);
+      console.log(org)
 
+      const organization = await organizationService.createOrganization(org);
+
+
+      const socials = req.body.socials;
       console.log(socials)
-
-      await organizationService.addOrganizationOwner(organization.id, req.user!.id);
-
       for (const social of socials) {
         await organizationService.addOrganizationSocial(organization.id, social.platform, social.username);
       }
 
-      res.status(201).json(await translateOrganization(organization));
+      await organizationService.addOrganizationOwner(organization.id, req.user!.id);
+
+      res.status(201).json(await translateOrganization(organization, req.user!.id));
     } catch (error) {
       console.log(error)
 
@@ -87,7 +89,7 @@ class OrganizationController {
 
       const organization = await organizationService.getOrganizationById(id);
       if (organization) {
-        res.json(await translateOrganization(organization));
+        res.json(await translateOrganization(organization, req.user?.id));
       } else {
         res.status(404).json({ error: 'Organization not found' });
       }
@@ -98,10 +100,34 @@ class OrganizationController {
 
   async updateOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const id = parseInt(req.params.id);
+
+      const id = await organizationService.getIdFromUuid(req.body.uuid)
+
+      if (!id) {
+        res.status(404).json({ error: 'Organization not found' });
+        return;
+      }
+
+      if (!organizationService.isUserOwnerOfOrganization(req.user!.id, id!)) {
+        res.status(403).json({ error: 'You are not authorized to update this organization' });
+        return;
+      }
+
+      const org: Organization = new Organization({
+        name: req.body.name,
+        uuid: req.body.uuid,
+        bio: req.body.bio,
+        profilePhotoId: req.body.profilePhotoId,
+        profilePhotoBlurhash: req.body.profilePhotoBlurhash,
+        cityId: req.body.cityId,
+        address: req.body.address,
+        latitude: req.body.latitude,
+        longitude: req.body.longitude
+      });
+
       const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, req.body);
       if (updatedCount > 0) {
-        res.json(updatedOrganizations[0]);
+        res.json(await translateOrganization(updatedOrganizations[0], req.user!.id));
       } else {
         res.status(404).json({ error: 'Organization not found' });
       }
@@ -135,7 +161,7 @@ class OrganizationController {
     try {
       const organizations = await organizationService.getAllOrganizations();
       const response = await Promise.all(organizations.map(async organization => {
-        return await translateOrganization(organization);
+        return await translateOrganization(organization, req.user?.id);
       }))
       res.json(response);
     } catch (error) {
@@ -175,11 +201,21 @@ class OrganizationController {
 
   async inviteOwner(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const organizationId = parseInt(req.params.organizationId);
-      const invitedUserId = parseInt(req.params.invitedUserId);
-      const invitedByUserId = parseInt(req.params.invitedByUserId);
-      const invitation = await organizationService.inviteOwner(organizationId, invitedUserId, invitedByUserId);
-      res.status(201).json(invitation);
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid);
+      const invitedUserId = await usersService.getIdFromUuid(req.params.userId);
+      const invitedByUserId = req.user!.id;
+
+      if (!organizationService.isUserOwnerOfOrganization(invitedByUserId, organizationId!)) {
+        res.status(403).json({ error: 'You are not authorized to invite owners to this organization' });
+        return;
+      }
+
+      const invitation = await organizationService.inviteOwner(organizationId!, invitedUserId!, invitedByUserId!);
+      if (invitation) {
+        res.status(201).send();
+      } else {
+        res.status(400).json({ error: 'Failed to invite owner' });
+      }
     } catch (error) {
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
@@ -189,11 +225,14 @@ class OrganizationController {
     }
   }
 
-  async acceptOwnerInvitation(req: AuthenticatedRequest, res: Response): Promise<void> {
+  async respondToOwnerInvitation(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const invitationId = parseInt(req.params.invitationId);
-      const userId = parseInt(req.params.userId);
-      await organizationService.acceptOwnerInvitation(invitationId, userId);
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid);
+      const invitedUserId = req.user!.id;
+      const accepted = req.body.accepted === true;;
+
+    
+      await organizationService.respondToOwnerInvitation(organizationId!, invitedUserId, accepted);
       res.status(204).send();
     } catch (error) {
       if (error instanceof Error) {
