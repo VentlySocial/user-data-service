@@ -13,7 +13,7 @@ if (process.env.env === 'local') {
     database: 'user-data-service'
   });
 
-  sequelize.sync({force: true});
+  sequelize.sync();
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');
