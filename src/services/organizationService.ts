@@ -5,8 +5,8 @@ import OrganizationOwnerInvitation, { OrganizationOwnerInvitationStatus } from '
 import { Op, where } from 'sequelize';
 import { LRUCache } from 'lru-cache';
 import OrganizationOwner from '../models/organizationOwner';
-import OrganizationSocial, { getSocialPlatform, getSocialType } from '../models/organizationSocial';
-import { Social } from '../models/social';
+import OrganizationSocial from '../models/organizationSocial';
+import { Social, getSocialPlatform, getSocialType } from '../models/social';
 
 class OrganizationService {
 
@@ -205,7 +205,7 @@ class OrganizationService {
   public async getOrganizationSocials(organizationId: number): Promise<Social[]> {
     return (await OrganizationSocial.findAll({ where: { organizationId } })).map((social) => {
       return {
-        platform: getSocialPlatform(social.socialTypeId),
+        type: getSocialPlatform(social.socialTypeId),
         username: social.username
       }
     });

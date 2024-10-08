@@ -53,7 +53,7 @@ export const getFollowers = async (req: AuthenticatedRequest, res: Response) => 
 
 export const followUser = async (req: AuthenticatedRequest, res: Response) => {
     const followerId = req.user!.id;
-    const followingId = await usersService.getIdFromUuid(req.body.followingId);
+    const followingId = await usersService.getIdFromUuid(req.params.uuid);
     
     await followersService.followUser(followerId, followingId!);
     
@@ -62,7 +62,7 @@ export const followUser = async (req: AuthenticatedRequest, res: Response) => {
 
 export const unfollowUser = async (req: AuthenticatedRequest, res: Response) => {
     const followerId = req.user!.id;
-    const followingId = await usersService.getIdFromUuid(req.body.followingId);
+    const followingId = await usersService.getIdFromUuid(req.params.uuid);
     
     await followersService.unfollowUser(followerId, followingId!);
     

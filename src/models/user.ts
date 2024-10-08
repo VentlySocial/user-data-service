@@ -1,5 +1,10 @@
 import { DataTypes, Model } from 'sequelize';
 import sequelize from '../config/db';
+import UserSocial from './userSocial';
+import usersService from '../services/usersService';
+import followersService from '../services/followersService';
+import { getSocialPlatform } from './social';
+import { UserResponse } from './userResponse';
 
 export class User extends Model {
   public id!: number;
@@ -12,17 +17,39 @@ export class User extends Model {
   public profilePhotoBlurhash?: string;
   public isConfirmed!: boolean;
   public isActive!: boolean;
+}
 
-  public transformForResponse(includeFollowers: boolean): object {
+export async function transformUserForResponse(user: User, userId?: number): Promise<UserResponse> {
+
+  if (!userId) {
     return {
-      uuid: this.uuid,
-      username: this.firstName + " " + this.lastName,
-      firstName: this.firstName,
-      lastName: this.lastName,
-      bio: this.bio,
-      profilePhotoId: this.profilePhotoId,
-      profilePhotoBlurhash: this.profilePhotoBlurhash
-    };
+      uuid: user.uuid,
+      name: user.firstName + ' ' + user.lastName,
+      photo: user.profilePhotoId,
+      photoBlurHash: user.profilePhotoBlurhash,
+      socials: (await usersService.getUserSocials(user.id)).map((social: UserSocial) => ({
+        type: getSocialPlatform(social.socialTypeId),
+        username: social.username
+      })),
+      bio: user.bio,
+      followerCount: await followersService.getNumberOfFollowers(user.id),
+      followingCount: await followersService.getNumberOfFollowing(user.id)
+    }
+  }
+
+  return {
+    uuid: user.uuid,
+    name: user.firstName + ' ' + user.lastName,
+    photo: user.profilePhotoId,
+    photoBlurHash: user.profilePhotoBlurhash,
+    socials: (await usersService.getUserSocials(user.id)).map((social: UserSocial) => ({
+      type: getSocialPlatform(social.socialTypeId),
+      username: social.username
+    })),
+    bio: user.bio,
+    followerCount: await followersService.getNumberOfFollowers(user.id),
+    followingCount: await followersService.getNumberOfFollowing(user.id),
+    isFollowing: await followersService.isFollowing(userId, user.id)
   }
 }
 

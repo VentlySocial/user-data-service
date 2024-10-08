@@ -81,6 +81,11 @@ class FollowersService {
         this.removeFollowingFromCache(followerId);
         this.removeFollowerFromCache(followingId);
     }
+
+    public async isFollowing(followerId: number, followingId: number): Promise<boolean> {
+        const following = await this.getFollowingFromCache(followerId);
+        return following ? following.includes(followingId) : false;
+    }
 }
 
 export default new FollowersService();

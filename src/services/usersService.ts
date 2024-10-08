@@ -1,6 +1,8 @@
 import { LRUCache } from "lru-cache";
 import User from "../models/user";
 import UserSocial from "../models/userSocial";
+import { getSocialType } from "../models/social";
+import { UpdateUser } from "../models/updateUser";
 
 class UsersService {
 
@@ -43,12 +45,26 @@ class UsersService {
         }
     }
 
-    public async updateUser(userId: number, updateData: Partial<User>) {
+    public async updateUser(userId: number, updateData: UpdateUser) {
         const user = await User.findByPk(userId);
         if (!user) {
             throw new Error('User not found');
         }
         await user.update(updateData);
+
+        if (updateData.socials) {
+            await UserSocial.destroy({
+                where: {
+                    userId: userId,
+                },
+            });
+            await UserSocial.bulkCreate(updateData.socials.map(social => ({
+                userId: userId,
+                socialTypeId: getSocialType(social.type),
+                username: social.username,
+            })));
+        }
+
         this.removeUserFromCache(user.id);
         return user;
     }

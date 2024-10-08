@@ -11,11 +11,7 @@ UserSocial.init({
   userId: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    primaryKey: true,
-    references: {
-      model: 'users',
-      key: 'id'
-    }
+    primaryKey: true
   },
   socialTypeId: {
     type: DataTypes.INTEGER,
