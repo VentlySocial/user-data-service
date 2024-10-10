@@ -48,3 +48,23 @@ export const getVerificationCode = async (req: Request, res: Response) => {
         res.status(500).json({ message: 'Internal server error' });
     }
 };
+
+export const userIdAndJwtForPhoneNumber = async (req: Request, res: Response) => {
+    try {
+        if (config.nodeEnv === 'production') {
+            res.status(403).json({ message: 'Not available in production' });
+        }
+
+        const { phoneNumber } = req.body;
+        const userId = await authService.getUserUuidFromPhoneNumber(phoneNumber);
+        if (!userId) {
+            res.status(404).json({ message: 'User not found' });
+            return;
+        }
+        const jwt = await authService.createJwt(userId);
+        res.json({ userId, jwt });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+};

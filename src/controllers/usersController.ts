@@ -10,6 +10,7 @@ export const updateUser = async (req: AuthenticatedRequest, res: Response) => {
 
         return res.status(200).json(await transformUserForResponse(user, req.user!.id));
     } catch (error) {
+        console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });
         }

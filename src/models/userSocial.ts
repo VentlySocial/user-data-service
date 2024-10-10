@@ -26,10 +26,4 @@ UserSocial.init({
   sequelize,
   modelName: 'UserSocial',
   tableName: 'user_socials',
-  indexes: [
-    {
-      unique: true,
-      fields: ['socialTypeId', 'username']
-    }
-  ]
 });

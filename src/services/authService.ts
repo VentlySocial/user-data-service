@@ -130,6 +130,12 @@ class AuthService {
         const token = jwt.sign({ "id": uuid }, secretKey, { algorithm: 'HS256', issuer: "ventlyapp.com", subject: uuid });
         return token;
     }
+
+    async getUserUuidFromPhoneNumber(phoneNumber: string): Promise<string> {
+        const normalizedPhoneNumber = this.normalizePhoneNumber(phoneNumber);
+        const user = await User.findOne({ where: { phoneNumber: normalizedPhoneNumber } });
+        return user!.uuid;
+    }
 }
 
 export default new AuthService();
