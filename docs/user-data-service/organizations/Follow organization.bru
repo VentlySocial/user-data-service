@@ -1,0 +1,19 @@
+meta {
+  name: Follow organization
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}organizations/:uuid/followers
+  body: none
+  auth: bearer
+}
+
+params:path {
+  uuid: c6f7da91-f5fc-41bd-9f2e-0dd5a93b8423
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}

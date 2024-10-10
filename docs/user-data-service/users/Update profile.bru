@@ -1,0 +1,24 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{BASE_URL}}me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {
+    "firstName": "",
+    "lastName": "",
+    "bio": "",
+    "photoId": "5d2122c0-a161-4ff8-9235-4268de2c778c"
+  }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Confirm verification code
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}auth/confirm
+  body: json
+  auth: none
+}
+
+body:json {
+  {"phoneNumber": "6505564141", "code": "175909"}
+}

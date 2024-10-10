@@ -1,0 +1,19 @@
+meta {
+  name: Get user (internal)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}internal/users/:uuid
+  body: none
+  auth: bearer
+}
+
+params:path {
+  uuid: 
+}
+
+auth:bearer {
+  token: {{SYSTEM_JWT_TOKEN}}
+}

@@ -1,14 +1,21 @@
-# Fetching the minified node image on apline linux
+# Fetching the minified node image on alpine linux
 FROM node:slim
+
 # Declaring env
-ENV NODE_ENV local
-# Setting up the work directory
-WORKDIR /api
+ENV NODE_ENV=local
+
 # Copying all the files in our project
-COPY api .
+COPY . .
+
+# Copy .env file
+COPY .env .env
+
 # Installing dependencies
 RUN npm install
+RUN npm install @aws-sdk/client-sts
+
 # Starting our application
-CMD [ "node", "index.js" ]
+CMD [ "npm", "start" ]
+
 # Exposing server port
 EXPOSE 3000

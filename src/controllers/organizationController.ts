@@ -1,0 +1,247 @@
+import { Request, Response } from 'express';
+import organizationService from '../services/organizationService';
+import { AuthenticatedRequest } from '../middlewares/auth';
+import usersService from '../services/usersService';
+import Organization, { translateOrganization } from '../models/organization';
+import { v4 as uuidv4 } from 'uuid';
+import { NewOrganization } from '../models/newOrganization';
+
+class OrganizationController {
+  async createOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+
+      const org = {
+        name: req.body.name,
+        uuid: uuidv4().toString(),
+        bio: req.body.bio,
+        profilePhotoId: req.body.profilePhotoId,
+        profilePhotoBlurhash: req.body.profilePhotoBlurhash,
+        cityId: req.body.cityId,
+        address: req.body.address,
+        location: req.body.location
+      };
+
+      console.log(org)
+
+      const organization = await organizationService.createOrganization(org);
+
+
+      const socials = req.body.socials;
+      console.log(socials)
+      for (const social of socials) {
+        await organizationService.addOrganizationSocial(organization.id, social.platform, social.username);
+      }
+
+      await organizationService.addOrganizationOwner(organization.id, req.user!.id);
+
+      res.status(201).json(await translateOrganization(organization, req.user!.id));
+    } catch (error) {
+      console.log(error)
+
+      res.status(500).json({ error: 'Failed to create organization' });
+    }
+  }
+
+  async getOrganizationFollowers(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const uuid = req.params.uuid;
+      const organizationId = await organizationService.getIdFromUuid(uuid);
+
+      if (!organizationId) {
+        res.status(404).json({ error: 'Organization not found' });
+        return;
+      }
+
+      const followers = await organizationService.getOrganizationFollowers(organizationId);
+
+      console.log(followers)
+
+      const response = await Promise.all(followers.map(async follower => {
+
+        const user = await usersService.getUserFromCache(follower);
+
+        console.log(user)
+
+        return {
+          id: user?.uuid,
+          name: user?.lastName,
+          photoId: user?.profilePhotoId,
+          photoBlurhash: user?.profilePhotoBlurhash
+        }
+      }))
+
+      res.json(response);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to retrieve organization followers' });
+    }
+  }
+
+  async getOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const uuid = req.params.uuid;
+
+      const id = await organizationService.getIdFromUuid(uuid);
+
+      if (!id) {
+        res.status(404).json({ error: 'Organization not found' });
+        return;
+      }
+
+      const organization = await organizationService.getOrganizationById(id);
+      if (organization) {
+        res.json(await translateOrganization(organization, req.user?.id));
+      } else {
+        res.status(404).json({ error: 'Organization not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get organization' });
+    }
+  }
+
+  async updateOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+
+      const id = await organizationService.getIdFromUuid(req.body.uuid)
+
+      if (!id) {
+        res.status(404).json({ error: 'Organization not found' });
+        return;
+      }
+
+      if (!organizationService.isUserOwnerOfOrganization(req.user!.id, id!)) {
+        res.status(403).json({ error: 'You are not authorized to update this organization' });
+        return;
+      }
+
+      const org: Organization = new Organization({
+        name: req.body.name,
+        uuid: req.body.uuid,
+        bio: req.body.bio,
+        profilePhotoId: req.body.profilePhotoId,
+        profilePhotoBlurhash: req.body.profilePhotoBlurhash,
+        cityId: req.body.cityId,
+        address: req.body.address,
+        latitude: req.body.latitude,
+        longitude: req.body.longitude
+      });
+
+      const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, req.body);
+      if (updatedCount > 0) {
+        res.json(await translateOrganization(updatedOrganizations[0], req.user!.id));
+      } else {
+        res.status(404).json({ error: 'Organization not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to update organization' });
+    }
+  }
+
+  async deleteOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid)
+
+
+      if (!organizationService.isUserOwnerOfOrganization(req.user!.id, organizationId!)) {
+        res.status(403).json({ error: 'You are not authorized to delete this organization' });
+        return;
+      }
+
+      const deletedCount = await organizationService.deleteOrganization(organizationId!);
+      if (deletedCount > 0) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ error: 'Organization not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to delete organization' });
+    }
+  }
+
+  async getAllOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const organizations = await organizationService.getAllOrganizations();
+      const response = await Promise.all(organizations.map(async organization => {
+        return await translateOrganization(organization, req.user?.id);
+      }))
+      res.json(response);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get organizations' });
+    }
+  }
+
+  async followOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid)
+      const userId = req.user!.id;
+      await organizationService.followOrganization(organizationId!, userId);
+      res.status(204).send();
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: 'Failed to unfollow organization' });
+      }
+    }
+  }
+
+  async unfollowOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid)
+      const userId = req.user!.id;
+      await organizationService.unfollowOrganization(organizationId!, userId);
+      res.status(204).send();
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: 'Failed to unfollow organization' });
+      }
+    }
+  }
+
+  async inviteOwner(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid);
+      const invitedUserId = await usersService.getIdFromUuid(req.params.userId);
+      const invitedByUserId = req.user!.id;
+
+      if (!organizationService.isUserOwnerOfOrganization(invitedByUserId, organizationId!)) {
+        res.status(403).json({ error: 'You are not authorized to invite owners to this organization' });
+        return;
+      }
+
+      const invitation = await organizationService.inviteOwner(organizationId!, invitedUserId!, invitedByUserId!);
+      if (invitation) {
+        res.status(201).send();
+      } else {
+        res.status(400).json({ error: 'Failed to invite owner' });
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: 'Failed to invite owner' });
+      }
+    }
+  }
+
+  async respondToOwnerInvitation(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const organizationId = await organizationService.getIdFromUuid(req.params.uuid);
+      const invitedUserId = req.user!.id;
+      const accepted = req.body.accepted === true;;
+
+    
+      await organizationService.respondToOwnerInvitation(organizationId!, invitedUserId, accepted);
+      res.status(204).send();
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: 'Failed to accept owner invitation' });
+      }
+    }
+  }
+}
+
+export default new OrganizationController();

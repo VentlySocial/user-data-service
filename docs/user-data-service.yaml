@@ -1,0 +1,558 @@
+openapi: 3.0.0
+info:
+  title: user-data-service
+  version: 1.0.0
+paths:
+  /auth/signin:
+    post:
+      summary: Begin authenticate
+      operationId: Begin authenticate
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      requestBody:
+        $ref: '#/components/requestBodies/begin_authenticate'
+  /auth/confirm:
+    post:
+      summary: Confirm verification code
+      operationId: Confirm verification code
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      requestBody:
+        $ref: '#/components/requestBodies/confirm_verification_code'
+  /auth/verification-code/:uuid:
+    get:
+      summary: Get verification code
+      operationId: Get verification code
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: 69164495-ad25-4b7c-91b6-0b5ee45bcf05
+  /me/blocks/:uuid:
+    post:
+      summary: Block user
+      operationId: Block user
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        block_user: []
+    delete:
+      summary: Unblock user
+      operationId: Unblock user
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        unblock_user: []
+  /me/blocks:
+    get:
+      summary: Get my blocks
+      operationId: Get my blocks
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        get_my_blocks: []
+  //internal/organizations/:uuid:
+    get:
+      summary: Get organization (internal)
+      operationId: Get organization (internal)
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: c6f7da91-f5fc-41bd-9f2e-0dd5a93b8423
+      security:
+        get_organization_(internal): []
+  //internal/users/batch:
+    post:
+      summary: Get users (internal)
+      operationId: Get users (internal)
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      requestBody:
+        $ref: '#/components/requestBodies/get_users_(internal)'
+      security:
+        get_users_(internal): []
+  //internal/users/:uuid:
+    get:
+      summary: Get user (internal)
+      operationId: Get user (internal)
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_user_(internal): []
+  /me:
+    get:
+      summary: Get current user
+      operationId: Get current user
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        get_current_user: []
+    delete:
+      summary: Delete account
+      operationId: Delete account
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        delete_account: []
+    put:
+      summary: Update profile
+      operationId: Update profile
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      requestBody:
+        $ref: '#/components/requestBodies/update_profile'
+      security:
+        update_profile: []
+  /users/:uuid:
+    get:
+      summary: Get user
+      operationId: Get user
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_user: []
+  /users/:uuid/followers:
+    get:
+      summary: Get user's followers list
+      operationId: Get user's followers list
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_user's_followers_list: []
+  /me/followers:
+    put:
+      summary: Unfollow user
+      operationId: Unfollow user
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      requestBody:
+        $ref: '#/components/requestBodies/unfollow_user'
+      security:
+        unfollow_user: []
+  /users/:uuid/following:
+    get:
+      summary: Get user's following list
+      operationId: Get user's following list
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: ''
+      security:
+        get_user's_following_list: []
+  /organizations:
+    post:
+      summary: Create organization
+      operationId: Create organization
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      requestBody:
+        $ref: '#/components/requestBodies/create_organization'
+      security:
+        create_organization: []
+    get:
+      summary: Get organizations
+      operationId: Get organizations
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        get_organizations: []
+  /organizations/:uuid:
+    delete:
+      summary: Delete organization
+      operationId: Delete organization
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        delete_organization: []
+    get:
+      summary: Get organization
+      operationId: Get organization
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: c6f7da91-f5fc-41bd-9f2e-0dd5a93b8423
+      security:
+        get_organization: []
+  /organizations/:uuid/followers:
+    post:
+      summary: Follow organization
+      operationId: Follow organization
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: c6f7da91-f5fc-41bd-9f2e-0dd5a93b8423
+      security:
+        follow_organization: []
+    get:
+      summary: Get organization followers
+      operationId: Get organization followers
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      parameters:
+        - name: uuid
+          in: query
+          description: ''
+          required: true
+          example: c6f7da91-f5fc-41bd-9f2e-0dd5a93b8423
+      security:
+        get_organization_followers: []
+    delete:
+      summary: Unfollow organization
+      operationId: Unfollow organization
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: ''
+      security:
+        unfollow_organization: []
+servers:
+  - url: https://dev.ventlyapp.com
+components:
+  schemas:
+    begin_authenticate:
+      type: object
+      properties:
+        phoneNumber:
+          type: string
+    confirm_verification_code:
+      type: object
+      properties:
+        phoneNumber:
+          type: string
+        code:
+          type: string
+    get_organizations_(internal):
+      type: object
+      properties:
+        uuids:
+          type: array
+          items:
+            type: string
+          properties:
+            '0':
+              type: string
+    get_users_(internal):
+      type: object
+      properties:
+        uuids:
+          type: array
+          items:
+            type: string
+          properties:
+            '0':
+              type: string
+    update_profile:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        bio:
+          type: string
+        photoId:
+          type: string
+    follow_user:
+      type: object
+      properties:
+        followingId:
+          type: string
+    unfollow_user:
+      type: object
+      properties:
+        followingId:
+          type: string
+    create_organization:
+      type: object
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+        profilePhotoId:
+          type: string
+        profilePhotoBlurhash:
+          type: string
+        cityId:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        socials:
+          type: array
+          items:
+            type: string
+          properties:
+            '0':
+              type: object
+              properties:
+                platform:
+                  type: string
+                username:
+                  type: string
+  requestBodies:
+    begin_authenticate:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/begin_authenticate'
+      description: ''
+      required: true
+    confirm_verification_code:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/confirm_verification_code'
+      description: ''
+      required: true
+    get_organizations_(internal):
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/get_organizations_(internal)'
+      description: ''
+      required: true
+    get_users_(internal):
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/get_users_(internal)'
+      description: ''
+      required: true
+    update_profile:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_profile'
+      description: ''
+      required: true
+    follow_user:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/follow_user'
+      description: ''
+      required: true
+    unfollow_user:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/unfollow_user'
+      description: ''
+      required: true
+    create_organization:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_organization'
+      description: ''
+      required: true
+  securitySchemes:
+    block_user:
+      type: http
+      scheme: bearer
+    get_my_blocks:
+      type: http
+      scheme: bearer
+    unblock_user:
+      type: http
+      scheme: bearer
+    get_organization_(internal):
+      type: http
+      scheme: bearer
+    get_organizations_(internal):
+      type: http
+      scheme: bearer
+    get_user_(internal):
+      type: http
+      scheme: bearer
+    get_users_(internal):
+      type: http
+      scheme: bearer
+    get_current_user:
+      type: http
+      scheme: bearer
+    delete_account:
+      type: http
+      scheme: bearer
+    get_user:
+      type: http
+      scheme: bearer
+    update_profile:
+      type: http
+      scheme: bearer
+    get_user's_followers_list:
+      type: http
+      scheme: bearer
+    follow_user:
+      type: http
+      scheme: bearer
+    get_user's_following_list:
+      type: http
+      scheme: bearer
+    unfollow_user:
+      type: http
+      scheme: bearer
+    create_organization:
+      type: http
+      scheme: bearer
+    delete_organization:
+      type: http
+      scheme: bearer
+    follow_organization:
+      type: http
+      scheme: bearer
+    get_organization_followers:
+      type: http
+      scheme: bearer
+    get_organization:
+      type: http
+      scheme: bearer
+    get_organizations:
+      type: http
+      scheme: bearer
+    unfollow_organization:
+      type: http
+      scheme: bearer

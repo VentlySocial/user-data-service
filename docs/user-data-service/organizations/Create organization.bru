@@ -1,0 +1,33 @@
+meta {
+  name: Create organization
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}organizations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {
+    "name": "name",
+    "bio": "bio",
+    "profilePhotoId": "",
+    "profilePhotoBlurhash": "",
+    "cityId": "1",
+    "address": "address",
+    "location": { "type": "Point", "coordinates": [ 25, 25 ]},
+    "socials": [
+      {
+        "platform": "ig",
+        "username": "name"
+      }
+    ]
+  }
+}

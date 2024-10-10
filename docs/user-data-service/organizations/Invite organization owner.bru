@@ -1,0 +1,16 @@
+meta {
+  name: Invite organization owner
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{BASE_URL}}organizations/:uuid/owners/:userId
+  body: none
+  auth: none
+}
+
+params:path {
+  uuid: 
+  userId: 
+}

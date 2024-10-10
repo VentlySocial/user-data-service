@@ -1,0 +1,19 @@
+meta {
+  name: Respond to organization owner invite
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{BASE_URL}}organizations/:uuid/owners
+  body: json
+  auth: none
+}
+
+params:path {
+  uuid: 
+}
+
+body:json {
+  {"accepted": true}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Begin authenticate
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}auth/signin
+  body: json
+  auth: none
+}
+
+body:json {
+  {"phoneNumber": "6505564141"}
+}
