@@ -73,6 +73,7 @@ class OrganizationController {
 
       res.json(response);
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to retrieve organization followers' });
     }
   }
@@ -95,6 +96,7 @@ class OrganizationController {
         res.status(404).json({ error: 'Organization not found' });
       }
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to get organization' });
     }
   }
@@ -133,6 +135,7 @@ class OrganizationController {
         res.status(404).json({ error: 'Organization not found' });
       }
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to update organization' });
     }
   }
@@ -154,6 +157,7 @@ class OrganizationController {
         res.status(404).json({ error: 'Organization not found' });
       }
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to delete organization' });
     }
   }
@@ -178,6 +182,7 @@ class OrganizationController {
       }))
       res.json(response);
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to get organizations' });
     }
   }
@@ -189,6 +194,7 @@ class OrganizationController {
       await organizationService.followOrganization(organizationId!, userId);
       res.status(204).send();
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -204,6 +210,7 @@ class OrganizationController {
       await organizationService.unfollowOrganization(organizationId!, userId);
       res.status(204).send();
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -230,6 +237,7 @@ class OrganizationController {
         res.status(400).json({ error: 'Failed to invite owner' });
       }
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -248,6 +256,7 @@ class OrganizationController {
       await organizationService.respondToOwnerInvitation(organizationId!, invitedUserId, accepted);
       res.status(204).send();
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {

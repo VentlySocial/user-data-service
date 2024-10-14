@@ -22,16 +22,20 @@ class OrganizationService {
     if (this.uuidCache.has(uuid)) {
       return this.uuidCache.get(uuid);
     } else {
-      const id = await Organization.findOne({
+      const organization = await Organization.findOne({
         attributes: ['id'],
         where: { uuid: uuid },
-      }).then(organization => organization?.id);
+      });
 
-      if (id) {
-        this.uuidCache.set(uuid, id);
-      }
+      if (organization) {
+        const id = organization.id;
+        if (id) {
+          this.uuidCache.set(uuid, id);
+        }
+        return id;
+      };
 
-      return id;
+      return null;
     }
   }
 
