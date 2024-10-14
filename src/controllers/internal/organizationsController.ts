@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { AuthenticatedRequest } from '../../middlewares/auth';
 import organizationService from '../../services/organizationService';
 import usersService from '../../services/usersService';
+import { transformToSimpleOrganization } from '../../models/organization';
+
 export const getOrganization = async (req: AuthenticatedRequest, res: Response) => {
     try {
         const { uuid } = req.params;
@@ -9,7 +11,10 @@ export const getOrganization = async (req: AuthenticatedRequest, res: Response) 
         const organizationId = await organizationService.getIdFromUuid(uuid);
 
         const org = await organizationService.getOrganizationById(organizationId!);
-        return res.status(200).json({ org });
+        if (!org) {
+            return res.status(404).json({ message: 'Organization not found' });
+        }
+        return res.status(200).json({ organization: transformToSimpleOrganization(org) });
     } catch (error) {
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });

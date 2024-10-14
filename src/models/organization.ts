@@ -69,6 +69,15 @@ Organization.init(
     }
 );
 
+export function transformToSimpleOrganization(organization: Organization) {
+    return {
+        uuid: organization.uuid,
+        name: organization.name,
+        profilePhotoId: organization.profilePhotoId,
+        profilePhotoBlurhash: organization.profilePhotoBlurhash,
+    }
+}
+
 export async function translateOrganization(organization: Organization, userId?: number): Promise<any> {
     
 
