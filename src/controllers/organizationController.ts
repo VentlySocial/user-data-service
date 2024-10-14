@@ -5,6 +5,7 @@ import usersService from '../services/usersService';
 import Organization, { translateOrganization } from '../models/organization';
 import { v4 as uuidv4 } from 'uuid';
 import { NewOrganization } from '../models/newOrganization';
+import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
 
 class OrganizationController {
   async createOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -157,9 +158,21 @@ class OrganizationController {
     }
   }
 
-  async getAllOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
+  async getAllOrganizationsForCity(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const organizations = await organizationService.getAllOrganizations();
+
+      const query = new QueryStringParser(req.query);
+      const cityId = query.getAs<string>('cityId', QueryValueType.STRING);
+
+      if (!cityId) {
+        res.status(400).json({ error: 'City ID is required' });
+        return;
+      }
+
+      const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+
+      const organizations = await organizationService.getAllOrganizationsForCity(cityId, limit, offset);
       const response = await Promise.all(organizations.map(async organization => {
         return await translateOrganization(organization, req.user?.id);
       }))

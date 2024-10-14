@@ -86,8 +86,8 @@ class OrganizationService {
     return Organization.destroy({ where: { id } });
   }
 
-  async getAllOrganizationsForCity(cityId: string): Promise<Organization[]> {
-    return Organization.findAll({ where: { cityId } });
+  async getAllOrganizationsForCity(cityId: string, limit: number = 10, offset: number = 0): Promise<Organization[]> {
+    return Organization.findAll({ where: { cityId }, limit, offset });
   }
 
   async followOrganization(organizationId: number, userId: number): Promise<void> {
@@ -178,10 +178,6 @@ class OrganizationService {
         },
       ],
     });
-  }
-
-  async getAllOrganizations(): Promise<Organization[]> {
-    return Organization.findAll();
   }
 
   // Start Generation Here

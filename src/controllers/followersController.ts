@@ -4,6 +4,16 @@ import followersService from '../services/followersService';
 import usersService from '../services/usersService';
 import blocksService from '../services/blocksService';
 
+export const getMyFollowers = async (req: AuthenticatedRequest, res: Response) => {
+    
+};
+
+export const getMyFollowing = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user!.id;
+    const followings = await followersService.getFollowingFromCache(userId);
+    res.json(followings);
+};
+
 export const getFollowing = async (req: AuthenticatedRequest, res: Response) => {
     const userId = await usersService.getIdFromUuid(req.params.uuid);
     if(userId) {
