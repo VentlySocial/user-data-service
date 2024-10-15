@@ -123,7 +123,7 @@ class OrganizationController {
         profilePhotoBlurhash: req.body.profilePhotoBlurhash,
         cityId: req.body.cityId,
         address: req.body.address,
-        location: { type: 'Point', coordinates: [req.body.longitude, req.body.latitude] }
+        location: req.body.location
       };
 
       const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, org);
