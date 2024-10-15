@@ -28,7 +28,7 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
         const { uuid } = req.params;
         const user = await usersService.getUser(uuid);
-        return res.status(200).json({ user });
+        return res.status(200).json(user);
     } catch (error) {
         console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
@@ -42,7 +42,7 @@ export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
     try {
         const { uuids } = req.body;
         const users = await usersService.getUsers(uuids);
-        return res.status(200).json({ users });
+        return res.status(200).json(users);
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: 'Internal server error' });

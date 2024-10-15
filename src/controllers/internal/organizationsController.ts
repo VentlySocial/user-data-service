@@ -14,7 +14,7 @@ export const getOrganization = async (req: AuthenticatedRequest, res: Response) 
         if (!org) {
             return res.status(404).json({ message: 'Organization not found' });
         }
-        return res.status(200).json({ organization: transformToSimpleOrganization(org) });
+        return res.status(200).json(transformToSimpleOrganization(org));
     } catch (error) {
         console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
@@ -28,7 +28,7 @@ export const getOrganizations = async (req: AuthenticatedRequest, res: Response)
     try {
         const { uuids } = req.body;
         const users = await organizationService.getOrganizationsByUuids(uuids);
-        return res.status(200).json({ users });
+        return res.status(200).json(users);
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: 'Internal server error' });
@@ -43,7 +43,7 @@ export const getOrganizationsForUser = async (req: AuthenticatedRequest, res: Re
             return res.status(404).json({ message: 'User not found' });
         }
         const organizations = await organizationService.getOrganizationsForUser(id);
-        return res.status(200).json({ organizations });
+        return res.status(200).json(organizations);
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: 'Internal server error' });
