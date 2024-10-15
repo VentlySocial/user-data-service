@@ -126,12 +126,7 @@ class OrganizationController {
         location: req.body.location
       };
 
-      const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, org);
-      if (updatedCount > 0) {
-        res.json(await translateOrganization(updatedOrganizations[0], req.user!.id));
-      } else {
-        res.status(404).json({ error: 'Organization not found' });
-      }
+      await organizationService.updateOrganization(id, org);
     } catch (error) {
       console.log(error);
       res.status(500).json({ error: 'Failed to update organization' });
