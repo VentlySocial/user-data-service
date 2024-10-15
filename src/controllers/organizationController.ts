@@ -116,19 +116,17 @@ class OrganizationController {
         return;
       }
 
-      const org: Organization = new Organization({
+      const org: Partial<Organization> = {
         name: req.body.name,
-        uuid: req.body.uuid,
         bio: req.body.bio,
         profilePhotoId: req.body.profilePhotoId,
         profilePhotoBlurhash: req.body.profilePhotoBlurhash,
         cityId: req.body.cityId,
         address: req.body.address,
-        latitude: req.body.latitude,
-        longitude: req.body.longitude
-      });
+        location: { type: 'Point', coordinates: [req.body.longitude, req.body.latitude] }
+      };
 
-      const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, req.body);
+      const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, org);
       if (updatedCount > 0) {
         res.json(await translateOrganization(updatedOrganizations[0], req.user!.id));
       } else {
