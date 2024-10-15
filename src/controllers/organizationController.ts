@@ -104,7 +104,7 @@ class OrganizationController {
   async updateOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
 
-      const id = await organizationService.getIdFromUuid(req.body.uuid)
+      const id = await organizationService.getIdFromUuid(req.params.uuid)
 
       if (!id) {
         res.status(404).json({ error: 'Organization not found' });
