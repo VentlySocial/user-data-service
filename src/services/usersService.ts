@@ -45,12 +45,29 @@ class UsersService {
         }
     }
 
-    public async updateUser(userId: number, updateData: UpdateUser) {
+    public async updateUser(userId: number, updateData: Partial<UpdateUser>) {
         const user = await User.findByPk(userId);
         if (!user) {
             throw new Error('User not found');
         }
-        await user.update(updateData);
+
+        if (updateData.firstName) {
+            user.firstName = updateData.firstName;
+        }
+        if (updateData.lastName) {
+            user.lastName = updateData.lastName;
+        }
+        if (updateData.bio) {
+            user.bio = updateData.bio;
+        }
+        if (updateData.profilePhotoId) {
+            user.profilePhotoId = updateData.profilePhotoId;
+        }
+        if (updateData.profilePhotoBlurhash) {
+            user.profilePhotoBlurhash = updateData.profilePhotoBlurhash;
+        }
+
+        await user.save();
 
         if (updateData.socials) {
             await UserSocial.destroy({
