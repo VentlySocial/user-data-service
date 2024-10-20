@@ -5,8 +5,8 @@ import User, { transformUserForResponse } from '../models/user';
 
 export const updateUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
-        const { firstName, lastName, bio, photo, photoBlurhash, socials } = req.body;
-        const user = await usersService.updateUser(req.user!.id, { firstName, lastName, bio, profilePhotoId: photo, profilePhotoBlurhash: photoBlurhash, socials });
+        const { firstName, lastName, bio, profilePhotoId, profilePhotoBlurhash, socials } = req.body;
+        const user = await usersService.updateUser(req.user!.id, { firstName, lastName, bio, profilePhotoId, profilePhotoBlurhash, socials });
 
         return res.status(200).json(await transformUserForResponse(user, req.user!.id));
     } catch (error) {
