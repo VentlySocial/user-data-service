@@ -261,7 +261,13 @@ class OrganizationController {
 
   async getMyOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const organizations = await organizationService.getMyOrganizationIds(req.user!.id);
+
+      const query = new QueryStringParser(req.query);
+
+      const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+    
+      const organizations = await organizationService.getMyOrganizationIds(req.user!.id, limit, offset);
 
       const response = await Promise.all(organizations.map(async (organizationId) => {
         const organization = await organizationService.getOrganizationById(organizationId);

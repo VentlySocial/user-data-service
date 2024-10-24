@@ -246,11 +246,11 @@ class OrganizationService {
     return (await OrganizationOwner.findAll({ where: { userId } })).map((owner) => owner.organizationId);
   }
 
-  public async getMyOrganizationIds(userId: number): Promise<number[]> {
+  public async getMyOrganizationIds(userId: number, limit: number = 10, offset: number = 0): Promise<number[]> {
     const ownedOrganizationIds = await this.getMyOwnedOrganizationIds(userId);
     const followedOrganizationIds = await this.getMyFollowedOrganizationIds(userId);
     const allOrganizationIds = [...ownedOrganizationIds, ...followedOrganizationIds];
-    return [...new Set(allOrganizationIds)];
+    return [...new Set(allOrganizationIds)].slice(offset, offset + limit);
 }
 }
 
