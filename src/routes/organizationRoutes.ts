@@ -13,4 +13,5 @@ export default function (app: Express) {
     app.post('/organizations/:uuid/followers', authenticate, organizationController.followOrganization);
     app.post('/organizations/:uuid/owners/:userId', authenticate, organizationController.inviteOwner);
     app.post('/organizations/:uuid/owners', authenticate, organizationController.respondToOwnerInvitation);
+    app.get('/me/organizations', authenticate, organizationController.getMyOrganizations);
 }

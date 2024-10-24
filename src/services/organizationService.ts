@@ -90,8 +90,8 @@ class OrganizationService {
     return Organization.destroy({ where: { id } });
   }
 
-  async getAllOrganizationsForCity(cityId: string, limit: number = 10, offset: number = 0): Promise<Organization[]> {
-    return Organization.findAll({ where: { cityId }, limit, offset });
+  async getAllOrganizationsForCity(cityId: string, keyword?: string, limit: number = 10, offset: number = 0): Promise<Organization[]> {
+    return Organization.findAll({ where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
   }
 
   async followOrganization(organizationId: number, userId: number): Promise<void> {
@@ -237,5 +237,21 @@ class OrganizationService {
     const followers = await this.getOrganizationFollowers(organizationId);
     return followers.includes(userId);
   }
+
+  public async getMyFollowedOrganizationIds(userId: number): Promise<number[]> {
+    return (await OrganizationFollower.findAll({ where: { userId } })).map((follower) => follower.organizationId);
+  }
+
+  public async getMyOwnedOrganizationIds(userId: number): Promise<number[]> {
+    return (await OrganizationOwner.findAll({ where: { userId } })).map((owner) => owner.organizationId);
+  }
+
+  public async getMyOrganizationIds(userId: number): Promise<number[]> {
+    const ownedOrganizationIds = await this.getMyOwnedOrganizationIds(userId);
+    const followedOrganizationIds = await this.getMyFollowedOrganizationIds(userId);
+    const allOrganizationIds = [...ownedOrganizationIds, ...followedOrganizationIds];
+    return [...new Set(allOrganizationIds)];
 }
+}
+
 export default new OrganizationService();
