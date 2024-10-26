@@ -1,7 +1,8 @@
 import Following from "../models/following";
 import { LRUCache } from "lru-cache";
 import usersService from "./usersService";
-
+import { VentlyNotificationActionType, noticationsService } from "./notifcationsService";
+import User from "../models/user";
 class FollowersService {
 
     private followersCache = new LRUCache<number, number[]>({
@@ -74,6 +75,11 @@ class FollowersService {
         await Following.create({ userId: followerId, followingId });
         this.removeFollowingFromCache(followerId);
         this.removeFollowerFromCache(followingId);
+
+        const follower = await User.findByPk(followerId);
+        if (follower) {
+            noticationsService.sendNotification(followingId.toString(), `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, followerId.toString());
+        }
     }
 
     public async unfollowUser(followerId: number, followingId: number) {

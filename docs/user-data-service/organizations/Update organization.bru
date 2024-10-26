@@ -1,0 +1,22 @@
+meta {
+  name: Update organization
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{BASE_URL}}/organizations/:uuid
+  body: json
+  auth: none
+}
+
+params:path {
+  uuid: e40c263e-8f4c-4523-8fc6-5fde525418d1
+}
+
+body:json {
+  
+    {"profilePhotoId": "aedf1724-4296-427d-9abe-b119fa832f2e.jpeg"
+    }
+  
+}

@@ -1,7 +1,7 @@
 import { Model, DataTypes } from 'sequelize';
 import sequelize from '../config/db';
 
-export default class OrganizationSocial extends Model {
+export class OrganizationSocial extends Model {
   public organizationId!: number;
   public socialTypeId!: number;
   public username!: string;
@@ -28,3 +28,4 @@ OrganizationSocial.init({
   tableName: 'organization_socials',
 });
 
+export default OrganizationSocial;

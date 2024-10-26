@@ -22,16 +22,20 @@ class OrganizationService {
     if (this.uuidCache.has(uuid)) {
       return this.uuidCache.get(uuid);
     } else {
-      const id = await Organization.findOne({
+      const organization = await Organization.findOne({
         attributes: ['id'],
         where: { uuid: uuid },
-      }).then(organization => organization?.id);
+      });
 
-      if (id) {
-        this.uuidCache.set(uuid, id);
-      }
+      if (organization) {
+        const id = organization.id;
+        if (id) {
+          this.uuidCache.set(uuid, id);
+        }
+        return id;
+      };
 
-      return id;
+      return null;
     }
   }
 
@@ -86,8 +90,8 @@ class OrganizationService {
     return Organization.destroy({ where: { id } });
   }
 
-  async getAllOrganizationsForCity(cityId: string): Promise<Organization[]> {
-    return Organization.findAll({ where: { cityId } });
+  async getAllOrganizationsForCity(cityId: string, keyword?: string, limit: number = 10, offset: number = 0): Promise<Organization[]> {
+    return Organization.findAll({ where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
   }
 
   async followOrganization(organizationId: number, userId: number): Promise<void> {
@@ -180,10 +184,6 @@ class OrganizationService {
     });
   }
 
-  async getAllOrganizations(): Promise<Organization[]> {
-    return Organization.findAll();
-  }
-
   // Start Generation Here
   public async addOrganizationOwner(organizationId: number, userId: number): Promise<void> {
     const existingOwner = await OrganizationOwner.findOne({
@@ -237,5 +237,21 @@ class OrganizationService {
     const followers = await this.getOrganizationFollowers(organizationId);
     return followers.includes(userId);
   }
+
+  public async getMyFollowedOrganizationIds(userId: number): Promise<number[]> {
+    return (await OrganizationFollower.findAll({ where: { userId } })).map((follower) => follower.organizationId);
+  }
+
+  public async getMyOwnedOrganizationIds(userId: number): Promise<number[]> {
+    return (await OrganizationOwner.findAll({ where: { userId } })).map((owner) => owner.organizationId);
+  }
+
+  public async getMyOrganizationIds(userId: number, limit: number = 10, offset: number = 0): Promise<number[]> {
+    const ownedOrganizationIds = await this.getMyOwnedOrganizationIds(userId);
+    const followedOrganizationIds = await this.getMyFollowedOrganizationIds(userId);
+    const allOrganizationIds = [...ownedOrganizationIds, ...followedOrganizationIds];
+    return [...new Set(allOrganizationIds)].slice(offset, offset + limit);
 }
+}
+
 export default new OrganizationService();

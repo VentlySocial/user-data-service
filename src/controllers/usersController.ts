@@ -23,6 +23,7 @@ export const deactivateUser = async (req: AuthenticatedRequest, res: Response) =
         await usersService.deactivateUser(req.user!.id);
         return res.status(200).json({ message: 'User deactivated successfully' });
     } catch (error) {
+        console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });
         }
@@ -37,6 +38,7 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
 
         return res.status(200).json(await transformUserForResponse(user, req.user?.id));
     } catch (error) {
+        console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });
         }
@@ -49,6 +51,7 @@ export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
         const users = await usersService.getAllUsers();
         return res.status(200).json(await Promise.all(users.map(async (user: User) => await transformUserForResponse(user, req.user?.id))));
     } catch (error) {
+        console.log(error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
@@ -61,6 +64,7 @@ export const getCurrentUser = async (req: AuthenticatedRequest, res: Response) =
 
         return res.status(200).json(await transformUserForResponse(user, user.id));
     } catch (error) {
+        console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });
         }

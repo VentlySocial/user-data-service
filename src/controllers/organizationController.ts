@@ -5,6 +5,7 @@ import usersService from '../services/usersService';
 import Organization, { translateOrganization } from '../models/organization';
 import { v4 as uuidv4 } from 'uuid';
 import { NewOrganization } from '../models/newOrganization';
+import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
 
 class OrganizationController {
   async createOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -72,6 +73,7 @@ class OrganizationController {
 
       res.json(response);
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to retrieve organization followers' });
     }
   }
@@ -94,6 +96,7 @@ class OrganizationController {
         res.status(404).json({ error: 'Organization not found' });
       }
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to get organization' });
     }
   }
@@ -101,7 +104,7 @@ class OrganizationController {
   async updateOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
 
-      const id = await organizationService.getIdFromUuid(req.body.uuid)
+      const id = await organizationService.getIdFromUuid(req.params.uuid)
 
       if (!id) {
         res.status(404).json({ error: 'Organization not found' });
@@ -113,25 +116,19 @@ class OrganizationController {
         return;
       }
 
-      const org: Organization = new Organization({
+      const org: Partial<Organization> = {
         name: req.body.name,
-        uuid: req.body.uuid,
         bio: req.body.bio,
         profilePhotoId: req.body.profilePhotoId,
         profilePhotoBlurhash: req.body.profilePhotoBlurhash,
         cityId: req.body.cityId,
         address: req.body.address,
-        latitude: req.body.latitude,
-        longitude: req.body.longitude
-      });
+        location: req.body.location
+      };
 
-      const [updatedCount, updatedOrganizations] = await organizationService.updateOrganization(id, req.body);
-      if (updatedCount > 0) {
-        res.json(await translateOrganization(updatedOrganizations[0], req.user!.id));
-      } else {
-        res.status(404).json({ error: 'Organization not found' });
-      }
+      await organizationService.updateOrganization(id, org);
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to update organization' });
     }
   }
@@ -153,18 +150,33 @@ class OrganizationController {
         res.status(404).json({ error: 'Organization not found' });
       }
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to delete organization' });
     }
   }
 
-  async getAllOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
+  async getAllOrganizationsForCity(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
-      const organizations = await organizationService.getAllOrganizations();
+
+      const query = new QueryStringParser(req.query);
+      const cityId = query.getAs<string>('cityId', QueryValueType.STRING);
+      const keyword = query.getAs<string>('keyword', QueryValueType.STRING);
+
+      if (!cityId) {
+        res.status(400).json({ error: 'City ID is required' });
+        return;
+      }
+
+      const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+
+      const organizations = await organizationService.getAllOrganizationsForCity(cityId, keyword, limit, offset);
       const response = await Promise.all(organizations.map(async organization => {
         return await translateOrganization(organization, req.user?.id);
       }))
       res.json(response);
     } catch (error) {
+      console.log(error);
       res.status(500).json({ error: 'Failed to get organizations' });
     }
   }
@@ -176,6 +188,7 @@ class OrganizationController {
       await organizationService.followOrganization(organizationId!, userId);
       res.status(204).send();
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -191,6 +204,7 @@ class OrganizationController {
       await organizationService.unfollowOrganization(organizationId!, userId);
       res.status(204).send();
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -217,6 +231,7 @@ class OrganizationController {
         res.status(400).json({ error: 'Failed to invite owner' });
       }
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -235,11 +250,36 @@ class OrganizationController {
       await organizationService.respondToOwnerInvitation(organizationId!, invitedUserId, accepted);
       res.status(204).send();
     } catch (error) {
+      console.log(error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
         res.status(500).json({ error: 'Failed to accept owner invitation' });
       }
+    }
+  }
+
+  async getMyOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+
+      const query = new QueryStringParser(req.query);
+
+      const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+    
+      const organizations = await organizationService.getMyOrganizationIds(req.user!.id, limit, offset);
+
+      const response = await Promise.all(organizations.map(async (organizationId) => {
+        const organization = await organizationService.getOrganizationById(organizationId);
+        if (organization) {
+          return await translateOrganization(organization, req.user!.id);
+        }
+        return null;
+      }));
+      res.json(response.filter((org): org is Organization => org !== null));
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ error: 'Failed to get my organizations' });
     }
   }
 }
