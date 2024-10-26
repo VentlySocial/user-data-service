@@ -10,7 +10,7 @@ env:
   ECR_REPOSITORY: vently/user-data-service
   ECS_SERVICE: user-data-service                 # set this to your Amazon ECS service name
   ECS_CLUSTER: vently                 # set this to your Amazon ECS cluster name
-  ECS_TASK_DEFINITION: .aws/user-data-service.dev.json # set this to the path to your Amazon ECS task definition
+  ECS_TASK_DEFINITION: .aws/user-data-service.prod.json # set this to the path to your Amazon ECS task definition
                                                # file, e.g. .aws/task-definition.json
   CONTAINER_NAME: user-data-service           # set this to the name of the container in the                                          # containerDefinitions section of your task definition
 
