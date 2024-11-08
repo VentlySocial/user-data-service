@@ -77,8 +77,9 @@ class FollowersService {
         this.removeFollowerFromCache(followingId);
 
         const follower = await User.findByPk(followerId);
-        if (follower) {
-            noticationsService.sendNotification(followingId.toString(), `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, followerId.toString());
+        const followingUser = await User.findByPk(followingId);
+        if (follower && followingUser) {
+            noticationsService.sendNotification(followingUser.uuid, `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, follower.uuid);
         }
     }
 
