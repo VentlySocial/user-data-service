@@ -72,14 +72,21 @@ class FollowersService {
     }
 
     public async followUser(followerId: number, followingId: number) {
-        await Following.create({ userId: followerId, followingId });
-        this.removeFollowingFromCache(followerId);
-        this.removeFollowerFromCache(followingId);
+        try {
+            await Following.create({ userId: followerId, followingId });
+            this.removeFollowingFromCache(followerId);
+            this.removeFollowerFromCache(followingId);
 
-        const follower = await User.findByPk(followerId);
-        const followingUser = await User.findByPk(followingId);
-        if (follower && followingUser) {
-            noticationsService.sendNotification(followingUser.uuid, `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, follower.uuid);
+            const follower = await User.findByPk(followerId);
+            const followingUser = await User.findByPk(followingId);
+            if (follower && followingUser) {
+                noticationsService.sendNotification(followingUser.uuid, `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, follower.uuid);
+            }
+            return true;
+        }
+        catch (error) {
+            console.log(error);
+            return false;
         }
     }
 

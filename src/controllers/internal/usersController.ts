@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../../middlewares/auth';
 import usersService from '../../services/usersService';
+import followersService from '../../services/followersService';
 
 export const getUserByPhoneNumber = async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -48,3 +49,18 @@ export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
+
+export const followUser = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { followerId } = req.body;
+        const uuid = req.params.uuid;
+
+        const userId = await usersService.getIdFromUuid(uuid);
+
+        await followersService.followUser(userId!, followerId);
+        return res.status(200);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+}
