@@ -94,20 +94,27 @@ class OrganizationService {
     return Organization.findAll({ where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
   }
 
-  async followOrganization(organizationId: number, userId: number): Promise<void> {
-    const organization = await Organization.findByPk(organizationId);
-    if (!organization) {
-      throw new Error('Organization not found');
+  async followOrganization(organizationId: number, userId: number): Promise<boolean> {
+    try {
+      const organization = await Organization.findByPk(organizationId);
+      if (!organization) {
+        throw new Error('Organization not found');
+      }
+
+      const user = await User.findByPk(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      await OrganizationFollower.create({ organizationId, userId });
+
+      this.followersCache.delete(organizationId);
+      return true;
     }
-
-    const user = await User.findByPk(userId);
-    if (!user) {
-      throw new Error('User not found');
+    catch (error) {
+      console.log(error);
+      return false;
     }
-
-    await OrganizationFollower.create({ organizationId, userId });
-
-    this.followersCache.delete(organizationId);
   }
 
   async unfollowOrganization(organizationId: number, userId: number): Promise<void> {
@@ -153,7 +160,7 @@ class OrganizationService {
       throw new Error('Invitation not found');
     }
 
-    
+
     await invitation.update({ status: accepted ? OrganizationOwnerInvitationStatus.ACCEPTED : OrganizationOwnerInvitationStatus.REJECTED });
 
     if (accepted) {
@@ -251,7 +258,7 @@ class OrganizationService {
     const followedOrganizationIds = await this.getMyFollowedOrganizationIds(userId);
     const allOrganizationIds = [...ownedOrganizationIds, ...followedOrganizationIds];
     return [...new Set(allOrganizationIds)].slice(offset, offset + limit);
-}
+  }
 }
 
 export default new OrganizationService();

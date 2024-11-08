@@ -49,3 +49,16 @@ export const getOrganizationsForUser = async (req: AuthenticatedRequest, res: Re
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
+
+export const followOrganization = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { followerId } = req.body;
+        const uuid = req.params.uuid;
+        const organizationId = await organizationService.getIdFromUuid(uuid);
+        const user = await organizationService.followOrganization(organizationId!, followerId);
+        return res.status(200).json(user);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+}
