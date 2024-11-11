@@ -56,8 +56,13 @@ export const followUser = async (req: AuthenticatedRequest, res: Response) => {
         const uuid = req.params.uuid;
 
         const userId = await usersService.getIdFromUuid(uuid);
-
-        await followersService.followUser(userId!, followerId);
+       
+        if(userId ) {
+            const isFollowing = await followersService.isFollowing(followerId, userId)
+            if(!isFollowing) {
+                await followersService.followUser(userId!, followerId);
+            }
+        }
         return res.status(200);
     } catch (error) {
         console.log(error);
