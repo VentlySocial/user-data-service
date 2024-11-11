@@ -61,7 +61,7 @@ export const followUser = async (req: AuthenticatedRequest, res: Response) => {
        
         if(userIdFromUuid && followerIdFromUuid) {
             const isFollowing = await followersService.isFollowing(followerIdFromUuid, userIdFromUuid)
-            if(!isFollowing) {
+            if(!isFollowing && (userIdFromUuid !== followerIdFromUuid)) {
                 await followersService.followUser(followerIdFromUuid, userIdFromUuid);
             }
         }
