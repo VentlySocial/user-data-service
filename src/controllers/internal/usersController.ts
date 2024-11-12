@@ -65,7 +65,7 @@ export const followUser = async (req: AuthenticatedRequest, res: Response) => {
                 await followersService.followUser(followerIdFromUuid, userIdFromUuid);
             }
         }
-        return res.status(200);
+        return res.status(200).json({ message: 'User followed' });
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: 'Internal server error' });
