@@ -24,7 +24,7 @@ class OrganizationService {
     } else {
       const organization = await Organization.findOne({
         attributes: ['id'],
-        where: { uuid: uuid },
+        where: { uuid },
       });
 
       if (organization) {
