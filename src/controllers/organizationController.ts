@@ -64,8 +64,8 @@ class OrganizationController {
         console.log(user)
 
         return {
-          id: user?.uuid,
-          name: user?.lastName,
+          uuid: user?.uuid,
+          name: user?.firstName + ' ' + user?.lastName,
           photoId: user?.profilePhotoId,
           photoBlurhash: user?.profilePhotoBlurhash
         }
