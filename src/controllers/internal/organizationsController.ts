@@ -8,6 +8,8 @@ export const getOrganization = async (req: AuthenticatedRequest, res: Response) 
     try {
         const { uuid } = req.params;
 
+        console.log(uuid);
+        
         const organizationId = await organizationService.getIdFromUuid(uuid);
 
         const org = await organizationService.getOrganizationById(organizationId!);
