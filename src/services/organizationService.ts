@@ -69,29 +69,29 @@ class OrganizationService {
   }
 
   async createOrganization(org: any): Promise<Organization> {
-    return Organization.create(org);
+    return await Organization.create(org);
   }
 
   async getOrganizationById(id: number): Promise<Organization | null> {
-    return Organization.findByPk(id);
+    return await Organization.findByPk(id);
   }
 
   public async getOrganizationsByUuids(uuids: number[]): Promise<Organization[]> {
-    return Organization.findAll({
+    return await Organization.findAll({
       where: { uuid: uuids }
     });
   }
 
   async updateOrganization(id: number, data: Partial<Organization>): Promise<[number, Organization[]]> {
-    return Organization.update(data, { where: { id }, returning: true });
+    return await Organization.update(data, { where: { id }, returning: true });
   }
 
   async deleteOrganization(id: number): Promise<number> {
-    return Organization.destroy({ where: { id } });
+    return await Organization.destroy({ where: { id } });
   }
 
   async getAllOrganizationsForCity(cityId: string, keyword?: string, limit: number = 10, offset: number = 0): Promise<Organization[]> {
-    return Organization.findAll({ where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
+    return await Organization.findAll({ where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
   }
 
   async followOrganization(organizationId: number, userId: number): Promise<boolean> {
@@ -138,7 +138,7 @@ class OrganizationService {
   }
 
   async inviteOwner(organizationId: number, invitedUserId: number, invitedByUserId: number): Promise<OrganizationOwnerInvitation> {
-    return OrganizationOwnerInvitation.create({
+    return await OrganizationOwnerInvitation.create({
       organizationId,
       invitedUserId,
       invitedByUserId
@@ -169,7 +169,7 @@ class OrganizationService {
   }
 
   async getPendingOwnerInvitations(userId: number): Promise<OrganizationOwnerInvitation[]> {
-    return OrganizationOwnerInvitation.findAll({
+    return await OrganizationOwnerInvitation.findAll({
       where: {
         invitedUserId: userId,
         status: 'pending',

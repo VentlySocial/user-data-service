@@ -80,7 +80,7 @@ class FollowersService {
             const follower = await User.findByPk(followerId);
             const followingUser = await User.findByPk(followingId);
             if (follower && followingUser) {
-                noticationsService.sendNotification(followingUser.uuid, `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, follower.uuid);
+                await noticationsService.sendNotification(followingUser.uuid, `${follower?.firstName} started following you`, VentlyNotificationActionType.NEW_FOLLOW, follower.uuid);
             }
             return true;
         }
