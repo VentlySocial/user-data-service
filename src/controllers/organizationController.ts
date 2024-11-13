@@ -66,8 +66,8 @@ class OrganizationController {
         return {
           uuid: user?.uuid,
           name: user?.firstName + ' ' + user?.lastName,
-          photoId: user?.profilePhotoId,
-          photoBlurhash: user?.profilePhotoBlurhash
+          profilePicture: user?.profilePhotoId,
+          profilePictureBlurhash: user?.profilePhotoBlurhash
         }
       }))
 
