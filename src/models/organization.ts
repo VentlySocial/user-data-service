@@ -108,8 +108,9 @@ export async function translateOrganization(organization: Organization, userId?:
         profilePhotoBlurhash: organization.profilePhotoBlurhash,
         cityId: organization.cityId,
         followerCount: await organizationService.getOrganizationFollowerCount(organization.id),
-        is_owner: false,
-        is_following: false,
+        isOwner: false,
+        isFollowing: false,
+        socials: await organizationService.getOrganizationSocials(organization.id),
         address: organization.address,
         location: organization.location
     };
