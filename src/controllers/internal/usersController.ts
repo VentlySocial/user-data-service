@@ -31,7 +31,21 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
         const { uuid } = req.params;
         const user = await usersService.getUser(uuid);
         const roles = await userRolesService.getUserRoles(user.id);
-        const response = { ...user, roles: roles };
+        const userPoco = {
+            id: user.id,
+            uuid: user.uuid,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            phoneNumber: user.phoneNumber,
+            bio: user.bio,
+            profilePhotoId: user.profilePhotoId,
+            profilePhotoBlurhash: user.profilePhotoBlurhash,
+            isActive: user.isActive,
+            isAdmin: roles.includes(1),
+            roles: roles
+        };
+
+        const response = { userPoco };
         return res.status(200).json(response);
     } catch (error) {
         console.log(error);
