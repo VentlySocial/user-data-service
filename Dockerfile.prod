@@ -8,8 +8,6 @@ RUN npm install
 
 COPY . .
 
-RUN sentry-cli login --auth-token $SENTRY_AUTH_TOKEN
-
 RUN npm run build
 
 FROM node:20 AS production
