@@ -45,8 +45,7 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
             roles: roles
         };
 
-        const response = { userPoco };
-        return res.status(200).json(response);
+        return res.status(200).json(userPoco);
     } catch (error) {
         console.log(error);
         if (error instanceof Error && error.message === 'User not found') {
