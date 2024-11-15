@@ -19,6 +19,7 @@ export const handleSignIn = async (req: Request, res: Response) => {
         const result = await authService.beginAuthenticate(phoneNumber);
         res.status(200).json(result);
     } catch (error) {
+        console.log(error);
         res.status(401).json({ message: 'Error initiating sign in', error: error });
     }
 };
