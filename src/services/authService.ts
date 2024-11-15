@@ -5,6 +5,8 @@ import config from '../config/config';
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import { noticationsService } from './notifcationsService';
+import userRolesService from './userRolesService';
+import { UserRole } from '../models/userRoles';
 
 class AuthService {
     private normalizePhoneNumber(phoneNumber: string): string {
@@ -117,17 +119,19 @@ class AuthService {
             await user.save();
         }
 
-        const jwt = await this.createJwt(user.uuid);
+        const roles = await userRolesService.getUserRoles(user.id);
+
+        const jwt = await this.createJwt(user.uuid, roles);
 
         console.log(jwt);
 
         return jwt;
     }
 
-    async createJwt(uuid: string): Promise<string> {
+    async createJwt(uuid: string, roles: UserRole[]): Promise<string> {
         const secretKey = config.jwtSecretKey;
 
-        const token = jwt.sign({ "id": uuid }, secretKey, { algorithm: 'HS256', issuer: "ventlyapp.com", subject: uuid });
+        const token = jwt.sign({ "id": uuid, "roles": roles.map(role => role.toString()) }, secretKey, { algorithm: 'HS256', issuer: "ventlyapp.com", subject: uuid });
         return token;
     }
 

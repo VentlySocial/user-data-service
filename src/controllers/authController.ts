@@ -61,7 +61,7 @@ export const userIdAndJwtForPhoneNumber = async (req: Request, res: Response) =>
             res.status(404).json({ message: 'User not found' });
             return;
         }
-        const jwt = await authService.createJwt(userId);
+        const jwt = await authService.createJwt(userId, []);
         res.json({ userId, jwt });
     } catch (error) {
         console.log(error);

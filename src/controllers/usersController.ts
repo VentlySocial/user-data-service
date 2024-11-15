@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthenticatedRequest } from '../middlewares/auth';
 import usersService from '../services/usersService';
 import User, { transformUserForResponse } from '../models/user';
+import userRolesService from '../services/userRolesService';
 
 export const updateUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -68,6 +69,21 @@ export const getCurrentUser = async (req: AuthenticatedRequest, res: Response) =
         if (error instanceof Error && error.message === 'User not found') {
             return res.status(404).json({ message: 'User not found' });
         }
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+export const addUserRole = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const { uuid } = req.params;
+        const { role } = req.body;
+
+        const userId = await usersService.getIdFromUuid(uuid);
+
+        await userRolesService.addUserRole(userId!, role);
+        return res.status(200).json({ message: 'User role added successfully' });
+    } catch (error) {
+        console.log(error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 };

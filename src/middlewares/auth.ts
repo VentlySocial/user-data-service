@@ -8,6 +8,7 @@ import usersService from '../services/usersService';
 export interface AuthenticatedRequest extends Request {
   user?: User;
   token?: string
+  roles?: number[]
   is_system?: boolean
 }
 
@@ -58,6 +59,11 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
         throw new Error();
       }
 
+      if (typeof decoded === 'object' && 'roles' in decoded) {
+        req.roles = decoded.roles as number[];
+      } else {
+        req.roles = [];
+      }
       req.user = user;
       req.token = token;
     }
@@ -94,6 +100,11 @@ export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Respo
         return next();
       }
   
+      if (typeof decoded === 'object' && 'roles' in decoded) {
+        req.roles = decoded.roles as number[];
+      } else {
+        req.roles = [];
+      }
       req.user = user;
       req.token = token;
       next();

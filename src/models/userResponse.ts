@@ -10,4 +10,5 @@ export interface UserResponse {
     followerCount: number;
     followingCount: number;
     isFollowing?: boolean;
+    isAdmin: boolean;
 }
