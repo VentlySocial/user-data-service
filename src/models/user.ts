@@ -18,7 +18,6 @@ export class User extends Model {
   public profilePhotoBlurhash?: string;
   public isConfirmed!: boolean;
   public isActive!: boolean;
-  public isAdmin?: boolean;
 }
 
 export async function transformUserForResponse(user: User, userId?: number): Promise<UserResponse> {
