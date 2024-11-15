@@ -4,13 +4,14 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "ts-node src/index.ts",
-    "build": "tsc",
+    "build": "tsc && npm run sentry:sourcemaps",
     "debug": "ts-node --inspect src/index.ts",
     "test": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "local": "docker build -f Dockerfile.local -t user-data-service .",
     "dev": "docker build -f Dockerfile.dev -t user-data-service .",
     "staging": "docker build -f Dockerfile.staging -t user-data-service .",
-    "production": "docker build -f Dockerfile.production -t user-data-service ."
+    "production": "docker build -f Dockerfile.production -t user-data-service .",
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org vently --project node-express ./dist && sentry-cli sourcemaps upload --org vently --project node-express ./dist"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +19,9 @@
   "description": "",
   "dependencies": {
     "@aws-sdk/client-sns": "^3.650.0",
+    "@sentry/cli": "^2.38.2",
+    "@sentry/node": "^8.38.0",
+    "@sentry/profiling-node": "^8.38.0",
     "aws-jwt-verify": "^4.0.1",
     "aws-sdk": "^2.1685.0",
     "axios": "^1.7.7",

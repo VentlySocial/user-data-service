@@ -132,3 +132,6 @@ dist
 database.sqlite
 database.sqlite
 .DS_Store
+
+# Sentry Config File
+.sentryclirc

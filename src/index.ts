@@ -1,3 +1,4 @@
+import './instrument'
 import express from 'express';
 import config from './config/config';
 import bodyParser from 'body-parser';
@@ -9,8 +10,10 @@ import authRoutes from './routes/authRoutes';
 import internalUsersRoutes from './routes/internal/usersRoute';
 import organizationRoutes from './routes/organizationRoutes';
 import internalOrganizationsRoutes from './routes/internal/organizationsRoutes';
+
+import * as Sentry from "@sentry/node";
+
 const app = express();
-app.use(bodyParser.json());
 
 // Public routes
 usersRoutes(app);
@@ -20,9 +23,11 @@ healthcheckRoutes(app);
 authRoutes(app);
 organizationRoutes(app);
 internalOrganizationsRoutes(app);
-
-// Internal routes
 internalUsersRoutes(app);
+
+Sentry.setupExpressErrorHandler(app);
+
+app.use(bodyParser.json());
 
 // Start the server
 app.listen(config.port, async () => {
