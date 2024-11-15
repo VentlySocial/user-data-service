@@ -7,6 +7,8 @@ import { LRUCache } from 'lru-cache';
 import OrganizationOwner from '../models/organizationOwner';
 import OrganizationSocial from '../models/organizationSocial';
 import { Social, getSocialPlatform, getSocialType } from '../models/social';
+import usersService from './usersService';
+import userRolesService from './userRolesService';
 
 class OrganizationService {
 
@@ -59,6 +61,12 @@ class OrganizationService {
   }
 
   public async isUserOwnerOfOrganization(userId: number, organizationId: number): Promise<boolean> {
+    
+    const isAdmin = await userRolesService.isAdmin(userId);
+    if (isAdmin) {
+      return true;
+    }
+    
     const organizationOwner = await OrganizationOwner.findOne({
       where: {
         userId,

@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthenticatedRequest } from '../../middlewares/auth';
 import usersService from '../../services/usersService';
 import followersService from '../../services/followersService';
+import userRolesService from '../../services/userRolesService';
 
 export const getUserByPhoneNumber = async (req: AuthenticatedRequest, res: Response) => {
     try {
@@ -29,7 +30,22 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
     try {
         const { uuid } = req.params;
         const user = await usersService.getUser(uuid);
-        return res.status(200).json(user);
+        const roles = await userRolesService.getUserRoles(user.id);
+        const userPoco = {
+            id: user.id,
+            uuid: user.uuid,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            phoneNumber: user.phoneNumber,
+            bio: user.bio,
+            profilePhotoId: user.profilePhotoId,
+            profilePhotoBlurhash: user.profilePhotoBlurhash,
+            isActive: user.isActive,
+            isAdmin: roles.includes(1),
+            roles: roles
+        };
+
+        return res.status(200).json(userPoco);
     } catch (error) {
         console.log(error);
         if (error instanceof Error && error.message === 'User not found') {

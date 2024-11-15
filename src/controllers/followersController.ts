@@ -40,7 +40,8 @@ export const getFollowing = async (req: AuthenticatedRequest, res: Response) => 
                             uuid: user.uuid,
                             name: user.firstName && user.lastName ? user.firstName + " " + user.lastName : "",
                             profilePicture: user.profilePhotoId,
-                            profilePictureBlurhash: user.profilePhotoBlurhash
+                            profilePictureBlurhash: user.profilePhotoBlurhash,
+                            isFollowing: await followersService.isFollowing(userId, following)
                         };
                     }
                 }));
@@ -69,7 +70,8 @@ export const getFollowers = async (req: AuthenticatedRequest, res: Response) => 
                             uuid: user.uuid,
                             name: user.firstName && user.lastName ? user.firstName + " " + user.lastName : "",
                             profilePicture: user.profilePhotoId,
-                            profilePictureBlurhash: user.profilePhotoBlurhash
+                            profilePictureBlurhash: user.profilePhotoBlurhash,
+                            isFollowing: await followersService.isFollowing(userId, follower)
                         };
                     }
                 }));

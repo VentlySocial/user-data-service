@@ -19,6 +19,7 @@ export const handleSignIn = async (req: Request, res: Response) => {
         const result = await authService.beginAuthenticate(phoneNumber);
         res.status(200).json(result);
     } catch (error) {
+        console.log(error);
         res.status(401).json({ message: 'Error initiating sign in', error: error });
     }
 };
@@ -61,7 +62,7 @@ export const userIdAndJwtForPhoneNumber = async (req: Request, res: Response) =>
             res.status(404).json({ message: 'User not found' });
             return;
         }
-        const jwt = await authService.createJwt(userId);
+        const jwt = await authService.createJwt(userId, []);
         res.json({ userId, jwt });
     } catch (error) {
         console.log(error);

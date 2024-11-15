@@ -5,6 +5,7 @@ import usersService from '../services/usersService';
 import followersService from '../services/followersService';
 import { getSocialPlatform } from './social';
 import { UserResponse } from './userResponse';
+import userRolesService from '../services/userRolesService';
 
 export class User extends Model {
   public id!: number;
@@ -33,7 +34,8 @@ export async function transformUserForResponse(user: User, userId?: number): Pro
       })),
       bio: user.bio,
       followerCount: await followersService.getNumberOfFollowers(user.id),
-      followingCount: await followersService.getNumberOfFollowing(user.id)
+      followingCount: await followersService.getNumberOfFollowing(user.id),
+      isAdmin: await userRolesService.isAdmin(user.id)
     }
   }
 
@@ -49,7 +51,8 @@ export async function transformUserForResponse(user: User, userId?: number): Pro
     bio: user.bio,
     followerCount: await followersService.getNumberOfFollowers(user.id),
     followingCount: await followersService.getNumberOfFollowing(user.id),
-    isFollowing: await followersService.isFollowing(userId, user.id)
+    isFollowing: await followersService.isFollowing(userId, user.id),
+    isAdmin: await userRolesService.isAdmin(user.id)
   }
 }
 

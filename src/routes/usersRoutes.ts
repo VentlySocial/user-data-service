@@ -1,6 +1,7 @@
 import { Express } from 'express';
 import authenticate, { optionalAuthenticate } from '../middlewares/auth';
-import { updateUser, deactivateUser, getUser, getCurrentUser, getUsers } from '../controllers/usersController';
+import adminAuthenticate from '../middlewares/adminAuth';
+import { updateUser, deactivateUser, getUser, getCurrentUser, getUsers, addUserRole } from '../controllers/usersController';
 
 export default function (app: Express) {
     app.get('/me', authenticate, getCurrentUser);
@@ -8,4 +9,5 @@ export default function (app: Express) {
     app.delete('/me', authenticate, deactivateUser);
     app.get('/users/:uuid', optionalAuthenticate, getUser);
     app.get('/users', optionalAuthenticate, getUsers);
+    app.post('/users/:uuid/roles', authenticate, adminAuthenticate, addUserRole);
 }
