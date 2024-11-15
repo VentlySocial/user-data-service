@@ -35,7 +35,7 @@ export class NotificationsService {
             const notification = {
                 userId,
                 message,
-                actionTypeId:actionType,
+                actionTypeId: actionType,
                 actionEntityId,
                 secondaryActionEntityId
             };
