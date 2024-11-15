@@ -15,6 +15,8 @@ import * as Sentry from "@sentry/node";
 
 const app = express();
 
+app.use(bodyParser.json());
+
 // Public routes
 usersRoutes(app);
 blocksRoutes(app);
@@ -27,7 +29,7 @@ internalUsersRoutes(app);
 
 Sentry.setupExpressErrorHandler(app);
 
-app.use(bodyParser.json());
+
 
 // Start the server
 app.listen(config.port, async () => {
