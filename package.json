@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "ts-node src/index.ts",
-    "build": "tsc && npm run sentry:sourcemaps",
+    "build": "tsc",
     "debug": "ts-node --inspect src/index.ts",
     "test": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "local": "docker build -f Dockerfile.local -t user-data-service .",
