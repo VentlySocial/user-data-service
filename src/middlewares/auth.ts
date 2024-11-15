@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/user';
 import config from '../config/config';
 import usersService from '../services/usersService';
-
+import userRolesService from '../services/userRolesService';
 
 export interface AuthenticatedRequest extends Request {
   user?: User;
@@ -59,11 +59,9 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
         throw new Error();
       }
 
-      if (typeof decoded === 'object' && 'roles' in decoded) {
-        req.roles = decoded.roles as number[];
-      } else {
-        req.roles = [];
-      }
+
+      const roles = await userRolesService.getUserRoles(user.id)
+      req.roles = roles;
       req.user = user;
       req.token = token;
     }
