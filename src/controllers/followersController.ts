@@ -38,10 +38,10 @@ export const getFollowing = async (req: AuthenticatedRequest, res: Response) => 
                     if (user && user.isActive && !isBlocked) {
                         return {
                             uuid: user.uuid,
-                            name: user.firstName && user.lastName ? user.firstName + " " + user.lastName : "",
+                            name: user && (user.firstName && user.firstName.trim().length > 0 || user.lastName && user.lastName.trim().length > 0) ? user.firstName + ' ' + user.lastName : 'No name',
                             profilePicture: user.profilePhotoId,
                             profilePictureBlurhash: user.profilePhotoBlurhash,
-                            isFollowing: await followersService.isFollowing(userId, following)
+                            isFollowing: req.user ? await followersService.isFollowing(req.user.id, following) : false
                         };
                     }
                 }));
@@ -68,10 +68,10 @@ export const getFollowers = async (req: AuthenticatedRequest, res: Response) => 
                     if (user && user.isActive && !isBlocked) {
                         return {
                             uuid: user.uuid,
-                            name: user.firstName && user.lastName ? user.firstName + " " + user.lastName : "",
+                            name: user && (user.firstName && user.firstName.trim().length > 0 || user.lastName && user.lastName.trim().length > 0) ? user.firstName + ' ' + user.lastName : 'No name',
                             profilePicture: user.profilePhotoId,
                             profilePictureBlurhash: user.profilePhotoBlurhash,
-                            isFollowing: await followersService.isFollowing(userId, follower)
+                            isFollowing: req.user ? await followersService.isFollowing(req.user.id, follower) : false
                         };
                     }
                 }));
