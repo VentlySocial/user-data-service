@@ -19,7 +19,7 @@ class FollowersService {
         } else {
             const userIds = await Following.findAll({
                 attributes: ['userId'],
-                where: { followingId: userId },
+                where: { followingId: userId }
             }).then(f => f.map(f => {
                 return f.userId;
             }));

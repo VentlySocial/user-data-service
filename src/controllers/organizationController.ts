@@ -6,6 +6,7 @@ import Organization, { translateOrganization } from '../models/organization';
 import { v4 as uuidv4 } from 'uuid';
 import { NewOrganization } from '../models/newOrganization';
 import { QueryStringParser, QueryValueType } from '../utils/queryStringParser';
+import followersService from '../services/followersService';
 
 class OrganizationController {
   async createOrganization(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -65,9 +66,10 @@ class OrganizationController {
 
         return {
           uuid: user?.uuid,
-          name: user?.firstName + ' ' + user?.lastName,
+          name: user && (user.firstName && user.firstName.trim().length > 0 || user.lastName && user.lastName.trim().length > 0) ? user.firstName + ' ' + user.lastName : 'No name',
           profilePicture: user?.profilePhotoId,
-          profilePictureBlurhash: user?.profilePhotoBlurhash
+          profilePictureBlurhash: user?.profilePhotoBlurhash,
+          isFollowing: req.user && user ? await followersService.isFollowing(req.user.id, user?.id) : false
         }
       }))
 

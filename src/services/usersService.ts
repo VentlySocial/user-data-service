@@ -69,17 +69,66 @@ class UsersService {
 
         await user.save();
 
+        const userSocials = await UserSocial.findAll({
+            where: {
+                userId: userId,
+            },
+        });
+
+        const newSocials = [];
+
         if (updateData.socials) {
+            for (const newUserSocial of updateData.socials) {
+                const newSocialTypeId = getSocialType(newUserSocial.type);
+                if (!newSocialTypeId ||newSocialTypeId === null) {
+                    continue;
+                }
+                if (!newUserSocial.username || newUserSocial.username.length === 0) {
+                    continue;
+                }
+                newSocials.push({
+                    userId: userId,
+                    socialTypeId: newSocialTypeId,
+                    username: newUserSocial.username,
+                });
+            }
+        }
+
+        if (userSocials.length > 0 && (newSocials.length === 0)) {
             await UserSocial.destroy({
                 where: {
                     userId: userId,
                 },
             });
-            await UserSocial.bulkCreate(updateData.socials.map(social => ({
-                userId: userId,
-                socialTypeId: getSocialType(social.type),
-                username: social.username,
-            })));
+        } else if (newSocials.length > 0) {
+
+            for (const newSocial of newSocials) {
+                const existingSocial = userSocials.find(s => s.socialTypeId === newSocial.socialTypeId);
+                if (existingSocial) {
+                    if (existingSocial.username !== newSocial.username) {
+                        existingSocial.username = newSocial.username;
+                        await existingSocial.save();
+                    }
+                } else {
+                    await UserSocial.create({
+                        userId: userId,
+                        socialTypeId: newSocial.socialTypeId,
+                        username: newSocial.username,
+                    });
+                }
+            }
+
+            for (const existingSocial of userSocials) {
+                if (!newSocials.find(s => s.socialTypeId === existingSocial.socialTypeId)) {
+                    await UserSocial.destroy({
+                        where: {
+                            userId: userId,
+                            socialTypeId: existingSocial.socialTypeId,
+                        },
+                    });
+                }
+            }
+
         }
 
         this.removeUserFromCache(user.id);
