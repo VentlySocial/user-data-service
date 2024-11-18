@@ -46,6 +46,10 @@ class OrganizationController {
 
   async getOrganizationFollowers(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
+      const query = new QueryStringParser(req.query);
+      const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10);
+      const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+
       const uuid = req.params.uuid;
       const organizationId = await organizationService.getIdFromUuid(uuid);
 
@@ -58,11 +62,9 @@ class OrganizationController {
 
       console.log(followers)
 
-      const response = await Promise.all(followers.map(async follower => {
+      const response = await Promise.all(followers.slice(offset, offset + limit).map(async follower => {
 
         const user = await usersService.getUserFromCache(follower);
-
-        console.log(user)
 
         return {
           uuid: user?.uuid,
