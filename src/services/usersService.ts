@@ -3,6 +3,14 @@ import User from "../models/user";
 import UserSocial from "../models/userSocial";
 import { getSocialType } from "../models/social";
 import { UpdateUser } from "../models/updateUser";
+import { col, fn, Op, where } from "sequelize";
+
+interface SearchUsersParams {
+    name?: string;
+    phoneNumber?: string;
+    limit: number;
+    offset: number;
+}
 
 class UsersService {
 
@@ -157,8 +165,18 @@ class UsersService {
         return user;
     }
 
-    public async getAllUsers() {
-        const users = await User.findAll();
+    public async getAllUsers(keyword?: string, limit?: number, offset?: number) {
+        const users = await User.findAll({
+            where: {
+                [Op.or]: [
+                    { firstName: { [Op.like]: `%${keyword}%` } },
+                    { lastName: { [Op.like]: `%${keyword}%` } },
+                    { phoneNumber: { [Op.like]: `%${keyword}%` } }
+                ]
+            },
+            limit,
+            offset
+        });
         return users;
     }
 
@@ -198,6 +216,49 @@ class UsersService {
             isConfirmed: false
         });
         return user;
+    }
+
+    public async searchUsers(params: SearchUsersParams) {
+        const {name, phoneNumber, limit, offset} = params;
+        const whereClause: any = {};
+
+        if (name) {
+            whereClause[Op.or] = [
+                where(fn('LOWER', col('firstName')), {
+                    [Op.like]: `%${name.toLowerCase()}%`
+                }),
+                where(fn('LOWER', col('lastName')), {
+                    [Op.like]: `%${name.toLowerCase()}%`
+                })
+            ];
+        }
+
+        if (phoneNumber) {
+            // Case insensitive phone number search
+            whereClause.phoneNumber = where(
+                fn('LOWER', col('phoneNumber')),
+                { [Op.like]: `%${phoneNumber.toLowerCase()}%` }
+            );
+        }
+
+        const users = await User.findAll({
+            where: whereClause,
+            limit,
+            offset,
+            attributes: [
+                'uuid', 
+                'firstName', 
+                'lastName', 
+                'phoneNumber', 
+                'profilePhotoId', 
+                'profilePhotoBlurhash',
+                'bio', 
+                'isActive'
+            ],
+            order: [['createdAt', 'DESC']] // Add ordering to ensure consistent results
+        });
+
+        return users;
     }
 }
 

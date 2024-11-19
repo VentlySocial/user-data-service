@@ -3,6 +3,8 @@ import { AuthenticatedRequest } from '../../middlewares/auth';
 import usersService from '../../services/usersService';
 import followersService from '../../services/followersService';
 import userRolesService from '../../services/userRolesService';
+import { QueryValueType } from '../../utils/queryStringParser';
+import { QueryStringParser } from '../../utils/queryStringParser';
 
 export const getUserByPhoneNumber = async (req: AuthenticatedRequest, res: Response) => {
     try {
