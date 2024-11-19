@@ -87,3 +87,18 @@ export const followUser = async (req: AuthenticatedRequest, res: Response) => {
         return res.status(500).json({ message: 'Internal server error' });
     }
 }
+
+export const getBatchIsFollowing = async (req: AuthenticatedRequest, res: Response) => {
+    try {
+        const userId = req.body.userId;
+        const uuids = req.body.uuids as string[];
+        const uid = await usersService.getIdFromUuid(userId);
+        const ids = (await Promise.all(uuids.map(async (uuid) => { return { uuid: uuid, id: await usersService.getIdFromUuid(uuid) } }))).filter(id => id.id !== undefined) as { uuid: string, id: number }[];
+
+        const results = await Promise.all(ids.map(async (id) => { return { id: id.uuid, isFollowing: await followersService.isFollowing(uid!, id.id) } }));
+        return res.status(200).json(results);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+}
