@@ -1,10 +1,6 @@
 import { Express } from 'express';
 import authenticate from '../../middlewares/auth';
-<<<<<<< Updated upstream
 import { createUserForPhoneNumber, getUser, getUserByPhoneNumber, getUsers, followUser, getBatchIsFollowing } from '../../controllers/internal/usersController';
-=======
-import { createUserForPhoneNumber, getUser, getUserByPhoneNumber, getUsers, followUser, searchUsers } from '../../controllers/internal/usersController';
->>>>>>> Stashed changes
 import { internalAuth } from '../../middlewares/internalAuth';
 
 export default function (app: Express) {
