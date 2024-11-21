@@ -59,7 +59,7 @@ export const getUsers = async (req: AuthenticatedRequest, res: Response) => {
         if (!keyword || keyword.length < 3) {
             return res.status(400).json({ message: 'Keyword must be at least 3 characters long' });
         }
-        const users = await usersService.getAllUsers(keyword, limit, offset);
+        const users = await usersService.getUsersByKeyword(keyword, limit, offset);
         return res.status(200).json(await Promise.all(users.map(async (user: User) => await {
             uuid: user.uuid,
             name: user && (user.firstName && user.firstName.trim().length > 0 || user.lastName && user.lastName.trim().length > 0) ? user.firstName + ' ' + user.lastName : 'No name',
