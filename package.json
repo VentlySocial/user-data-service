@@ -11,7 +11,8 @@
     "dev": "docker build -f Dockerfile.dev -t user-data-service .",
     "staging": "docker build -f Dockerfile.staging -t user-data-service .",
     "production": "docker build -f Dockerfile.production -t user-data-service .",
-    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org vently --project node-express ./dist && sentry-cli sourcemaps upload --org vently --project node-express ./dist"
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org vently --project node-express ./dist && sentry-cli sourcemaps upload --org vently --project node-express ./dist",
+    "co:login": "aws codeartifact login --tool npm --repository vently --domain vently --domain-owner 413767358103 --region us-west-2"
   },
   "keywords": [],
   "author": "",
