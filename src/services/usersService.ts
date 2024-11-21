@@ -3,6 +3,7 @@ import User from "../models/user";
 import UserSocial from "../models/userSocial";
 import { getSocialType } from "../models/social";
 import { UpdateUser } from "../models/updateUser";
+import { Op } from "sequelize";
 
 class UsersService {
 
@@ -157,8 +158,18 @@ class UsersService {
         return user;
     }
 
-    public async getAllUsers() {
-        const users = await User.findAll();
+    public async getUsersByKeyword(keyword?: string, limit?: number, offset?: number) {
+        const users = await User.findAll({
+            where: {
+                [Op.or]: [
+                    { firstName: { [Op.like]: `%${keyword}%` } },
+                    { lastName: { [Op.like]: `%${keyword}%` } },
+                    { phoneNumber: { [Op.like]: `%${keyword}%` } }
+                ]
+            },
+            limit,
+            offset
+        });
         return users;
     }
 
