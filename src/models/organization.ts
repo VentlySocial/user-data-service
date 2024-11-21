@@ -75,6 +75,7 @@ export function transformToSimpleOrganization(organization: Organization) {
         name: organization.name,
         profilePhotoId: organization.profilePhotoId,
         profilePhotoBlurhash: organization.profilePhotoBlurhash,
+        cityId: organization.cityId
     }
 }
 
