@@ -131,6 +131,7 @@ class OrganizationController {
       };
 
       await organizationService.updateOrganization(id, org);
+      res.status(200).send();
     } catch (error) {
       console.log(error);
       res.status(500).json({ error: 'Failed to update organization' });
