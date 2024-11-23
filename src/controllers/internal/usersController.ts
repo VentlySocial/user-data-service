@@ -8,8 +8,12 @@ import { QueryStringParser } from '../../utils/queryStringParser';
 
 export const getUserByPhoneNumber = async (req: AuthenticatedRequest, res: Response) => {
     try {
-        const { phoneNumber } = req.body;
-        const user = await usersService.getUserByPhoneNumber(phoneNumber);
+        const query = new QueryStringParser(req.query);
+        const phoneNumber = query.getAs(<string>"phoneNumber", QueryValueType.STRING);
+        if (!phoneNumber) {
+            return res.status(400).json({ message: 'Phone number is required' });
+        }
+        const user = await usersService.getUserByPhoneNumber(phoneNumber as string);
         return res.status(200).json({ user });
     } catch (error) {
         console.log(error);
