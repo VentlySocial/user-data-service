@@ -99,7 +99,7 @@ class OrganizationService {
   }
 
   async getAllOrganizationsForCity(cityId: string, keyword?: string, limit: number = 10, offset: number = 0): Promise<Organization[]> {
-    return await Organization.findAll({ where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
+    return await Organization.findAll({ order: [['name', 'ASC']], where: { cityId, ...(keyword ? { name: { [Op.like]: `%${keyword}%` } } : {}) }, limit, offset });
   }
 
   async followOrganization(organizationId: number, userId: number): Promise<boolean> {
