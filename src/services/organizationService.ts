@@ -1,4 +1,4 @@
-import { Organization } from '../models/organization';
+import organization, { Organization } from '../models/organization';
 import { User } from '../models/user';
 import OrganizationFollower from '../models/organizationFollower';
 import OrganizationOwnerInvitation, { OrganizationOwnerInvitationStatus } from '../models/organizationOwnerInvitation';
@@ -9,6 +9,8 @@ import OrganizationSocial from '../models/organizationSocial';
 import { Social, getSocialPlatform, getSocialType } from '../models/social';
 import usersService from './usersService';
 import userRolesService from './userRolesService';
+import { VentlyNotificationActionType } from './notifcationsService';
+import { noticationsService } from './notifcationsService';
 
 class OrganizationService {
 
@@ -146,11 +148,19 @@ class OrganizationService {
   }
 
   async inviteOwner(organizationId: number, invitedUserId: number, invitedByUserId: number): Promise<OrganizationOwnerInvitation> {
-    return await OrganizationOwnerInvitation.create({
+    const invitation = await OrganizationOwnerInvitation.create({
       organizationId,
       invitedUserId,
-      invitedByUserId
+      invitedByUserId,
+      status: OrganizationOwnerInvitationStatus.PENDING
     });
+
+    const uuid = await usersService.getUuidFromId(invitedUserId);
+    const organization = await this.getOrganizationById(organizationId)
+    if (uuid && organization) {
+      noticationsService.sendNotification(uuid!, `You have been invited to join ${organization.name} as an co-owner`, VentlyNotificationActionType.COOWNER_INVITATION, organization.uuid);
+    }
+    return invitation;
   }
 
   async respondToOwnerInvitation(organizationId: number, userId: number, accepted: boolean): Promise<void> {
