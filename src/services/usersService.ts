@@ -15,6 +15,15 @@ class UsersService {
         max: 1000000
     });
 
+    public async getUuidFromId(id: number) {
+        const user = await User.findByPk(id, {
+            attributes: ['uuid']
+        });
+        if (user) {
+            return user.uuid;
+        }
+    }
+
     public async getUserFromCache(userId: number) {
         if (this.userCache.has(userId)) {
             return this.userCache.get(userId);
