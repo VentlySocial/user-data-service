@@ -54,10 +54,11 @@ export const getOrganizationsForUser = async (req: AuthenticatedRequest, res: Re
 
 export const followOrganization = async (req: AuthenticatedRequest, res: Response) => {
     try {
-        const { followerId } = req.body;
+        const { userId } = req.body;
         const uuid = req.params.uuid;
         const organizationId = await organizationService.getIdFromUuid(uuid);
-        const user = await organizationService.followOrganization(organizationId!, followerId);
+        const followerId = await usersService.getIdFromUuid(userId);
+        const user = await organizationService.followOrganization(organizationId!, followerId!);
         return res.status(200).json(user);
     } catch (error) {
         console.log(error);
