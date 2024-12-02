@@ -55,6 +55,7 @@ class AuthService {
                 profilePhotoId: null,
                 profilePhotoBlurhash: null
             });
+            await noticationsService.updateSmsConsent(user.uuid, true);
         }
 
         const smsVerification = await this.createSmsVerification(user.id);

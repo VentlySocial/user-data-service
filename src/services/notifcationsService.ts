@@ -51,6 +51,21 @@ export class NotificationsService {
             console.error(error);
         }
     }
+
+    async updateSmsConsent(userId: string, hasConsent: boolean) {
+        try {
+            await axios.put(`${services.notifiationsServiceUrl}/internal/update-sms-consent`, {
+                userId,
+                hasConsented: hasConsent
+            }, {
+                headers: {
+                    Authorization: `Bearer ${systemAuthToken}`
+                }
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }
 }
 
 export const noticationsService = new NotificationsService();
