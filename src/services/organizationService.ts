@@ -263,8 +263,8 @@ class OrganizationService {
     return followers.includes(userId);
   }
 
-  public async getMyFollowedOrganizationIds(userId: number): Promise<number[]> {
-    return (await OrganizationFollower.findAll({ where: { userId } })).map((follower) => follower.organizationId);
+  public async getMyFollowedOrganizationIds(userId: number, limit: number = 10000, offset: number = 0): Promise<number[]> {
+    return (await OrganizationFollower.findAll({ where: { userId }, limit, offset })).map((follower) => follower.organizationId);
   }
 
   public async getMyOwnedOrganizationIds(userId: number): Promise<number[]> {

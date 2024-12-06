@@ -287,6 +287,32 @@ class OrganizationController {
       res.status(500).json({ error: 'Failed to get my organizations' });
     }
   }
+
+  async getUserOrganizations(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const userId = await usersService.getIdFromUuid(req.params.uuid);
+
+  const query = new QueryStringParser(req.query);
+
+  const limit = query.getAsWithDefault<number>('limit', QueryValueType.NUMBER, 10000);
+  const offset = query.getAsWithDefault<number>('offset', QueryValueType.NUMBER, 0);
+
+  const organizationIds = await organizationService.getMyFollowedOrganizationIds(userId!, limit, offset);
+
+  const organizations = await Promise.all(organizationIds.map(async (organizationId) => {
+    const organization = await organizationService.getOrganizationById(organizationId);
+    if (organization) {
+      return await translateOrganization(organization, req.user?.id);
+    }
+    return null;
+  }));
+
+      res.json(organizations.filter((organization): organization is Organization => organization !== null));
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ error: 'Failed to get user organizations' });
+    }
+  }
 }
 
 export default new OrganizationController();
